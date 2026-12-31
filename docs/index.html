@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chess Analysis"><meta name="theme-color" content="#302e2b">
 <link rel="icon" type="image/png" href="apple-touch-icon.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<title>Chess Analysis</title><script>window.ANALYSE_ONLY=true</script><script src="chess.js"></script><script src="review.js"></script><script src="puzzles.js"></script><script src="openings-data.js"></script><script src="openings.js"></script><script src="cpu.js"></script><script src="analyse.js"></script><script src="demo.js"></script><script src="signal-gl.js"></script><script src="view3d.js"></script>
+<title>Chess Analysis</title><script>window.ANALYSE_ONLY=true</script><script src="chess.js?v=b54900e8"></script><script src="review.js?v=791c73fb"></script><script src="puzzles.js?v=70137b22"></script><script src="openings-data.js?v=f2913fdd"></script><script src="openings.js?v=6ca1bcdd"></script><script src="cpu.js?v=a5cffdb4"></script><script src="analyse.js?v=58c74e9f"></script><script src="demo.js?v=d28ee29f"></script><script src="signal-gl.js?v=6e361117"></script><script src="view3d.js?v=3aefccef"></script>
 <link rel="icon" href="pieces/wN.svg">
 <style>
 :root{--light:#ebecd0;--dark:#739552;--bg:#302e2b;--panel:#262522;--panel2:#1f1e1b;--line:#3c3a37;--txt:#c3c2c1;--mute:#8b8987;--green:#81b64c;--green-d:#45753c;--green-h:#a3d160;
@@ -192,7 +192,8 @@ input.bad{border-color:#fa6b6b;animation:shake .35s}
 .sig3d #board,.sig3d #board2{overflow:visible;box-shadow:none!important;animation:none!important}.sig3d .sq{background:none!important;box-shadow:none!important}.sig3d .sq:after{display:none}
 .sig3d .piece{opacity:0;pointer-events:auto}.sig3d .dot,.sig3d .ring,.sig3d #lmArrow,.sig3d #lmArrow2{display:none}
 .sig3d .co{color:#8fa3ab!important;font-weight:500;font-size:calc(var(--sq)*.24);pointer-events:none}.sig3d .co.rk{left:-26%;top:38%}.sig3d .co.fl{right:42%;bottom:-32%}
-.sig3d .bwrap{filter:none!important}.dual .sig3d.wait .sigcv{opacity:.6}.dual .sigcv{transition:opacity .3s}
+.sig3d .bwrap{filter:none!important;touch-action:none}.sig3d :is(#evalBar,#evalBar2){display:none!important} /* beside a 3D board it looks like a scroll bar; the review gives the score */
+.dual .sig3d.wait .sigcv{opacity:.6}.dual .sigcv{transition:opacity .3s}
 .tog{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer;color:#e7e6e5;font-size:14px}
 .tog small{display:block;color:var(--mute);font-size:11px}
 .tog input{width:20px;height:20px;accent-color:var(--green);flex:none}
@@ -381,7 +382,7 @@ body{padding-top:calc(10px + var(--bar))}#viewSw{position:absolute;z-index:5;top
 .m3d :is(.btn-s,.nav button,.gear,.tcnow,.hello,.room,.rbox,#pair){box-shadow:inset 0 0 0 1px var(--line)}.m3d :is(.btn-s,.nav button,.gear,.tcnow):hover:not(:disabled){box-shadow:inset 0 0 0 1px #56717b}
 .m3d .btn-g,.m3d #turnTag button{color:#03130b;text-shadow:none;font-size:15px}.m3d .btn-g{box-shadow:0 0 28px #4fd69433}.m3d #turnTag button{font-size:12px}
 .m3d .tc{border-width:1px;border-color:var(--line)}.m3d .tc.on{border-color:var(--green)}.m3d .danger{background:#3a1418c0;box-shadow:inset 0 0 0 1px #7d3038}
-.m3d #viewSw{background:none;box-shadow:inset 0 0 0 1px var(--line);border-radius:3px}.m3d.turned #viewRst{display:block;position:absolute;z-index:5;top:12px;left:calc(50% + 84px);padding:7px 12px;font-size:12px;background:none;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}.m3d #viewRst:hover{color:#fff}.tabletop #viewRst{display:none!important}
+.m3d #viewSw{background:none;box-shadow:inset 0 0 0 1px var(--line);border-radius:3px}.m3d.turned :is(#viewSw,#viewRst){background:#040607e0!important}.m3d.turned #viewRst{display:block;position:absolute;z-index:5;top:12px;left:calc(50% + 84px);padding:7px 12px;font-size:12px;background:none;color:#c9d6db;box-shadow:inset 0 0 0 1px var(--line)}.m3d #viewRst:hover{color:#fff}.tabletop #viewRst{display:none!important}
 .m3d .modal{box-shadow:inset 0 0 0 1px var(--line),0 20px 70px #000}.m3d .modal .mh{background:none!important;border-bottom:1px solid var(--line)}.m3d .modal h2{font-weight:600;text-shadow:none}.m3d .modal .mh p{color:var(--mute)}
 /* players and clocks */
 .m3d .ava{background:none!important;box-shadow:none}.m3d .ava img{width:44px}.m3d .caps img{filter:none!important;scale:1.25}.m3d .pname{font-weight:600}.m3d .tpill{background:none;color:var(--green);padding:4px 0;font-weight:600}.m3d .tpill.opp{color:var(--mute)}.m3d .dotOn:not(.off){background:var(--green)}
@@ -403,12 +404,12 @@ body{padding-top:calc(10px + var(--bar))}#viewSw{position:absolute;z-index:5;top
   .m3d:not(.dual) #wrap1 .clock{flex:1 0 100%;height:auto;padding:0;text-align:left;font-size:46px;line-height:1.1;letter-spacing:-1px}
   .m3d:not(.dual) .side{position:fixed;z-index:3;right:32px;top:28px;bottom:28px;width:290px;height:auto;max-height:none}
   .m3d:not(.dual) .bwrap>.overlay{position:fixed;inset:0}.m3d:not(.dual) #over{pointer-events:none}.m3d #over .modal{pointer-events:auto}
-  .m3d:not(.dual) #evalBar{position:fixed;left:300px;top:28%;height:44%;width:4px}
+
   .m3d.dual .side{padding:0 4px}.m3d:not(.dual) .tpill.opp{display:none}
   .m3d:not(.dual) :is(.side,.side .pane,#moves,.status,.shead,.tabs,.nav,.acts){pointer-events:none}.m3d:not(.dual) .side :is(button,input,textarea,select,a,.mrow,summary,.rvcard,#review,#pzBox,#chatBox,#roomInfo){pointer-events:auto} /* the gaps belong to the scene behind */
 }
 @media(min-width:1200px) and (min-height:640px){.m3d:not(.dual) #scopeBox{display:block;position:fixed;left:32px;top:50%;width:200px;transform:translateY(-50%);pointer-events:none}#scope{display:block;width:200px;height:200px}#scopeTxt{color:var(--mute);font-size:12px;margin-top:8px;max-width:200px}#scopeTxt b{color:var(--green);font-weight:600}}
-@media(max-width:920px){.m3d .side{padding:0 2px}.m3d .shead{display:none}.m3d .side>.status{padding:6px 0}.m3d .nav,.m3d .acts{padding:6px 0;border:0}.m3d .acts{grid-template-columns:repeat(auto-fit,minmax(50px,1fr))}.m3d .acts button{font-size:10px}.m3d .clock{font-size:26px}}
+@media(max-width:920px){.m3d :is(.side,.player){position:relative;z-index:3}.m3d.turned:not(.dual) :is(.side,.player){background:#040607d9;transition:background .2s}.m3d .side{padding:0 2px}.m3d .shead{display:none}.m3d .side>.status{padding:6px 0}.m3d .nav,.m3d .acts{padding:6px 0;border:0}.m3d .acts{grid-template-columns:repeat(auto-fit,minmax(50px,1fr))}.m3d .acts button{font-size:10px}.m3d .clock{font-size:26px}}
 /* main page */
 #home3d{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .m3d #lobby{background:#040607ec;box-shadow:none;border-radius:0;transition:transform .25s ease-out}.m3d .logo span{background:none;box-shadow:none}.m3d .logo img{width:56px}.m3d .logo h1{font-weight:600}.m3d #cols img{scale:1.5}.m3d .empty{border-style:solid}
@@ -1051,5 +1052,5 @@ if(inviteCode){['vsLbl','vs','where','vsHint','lvLbl','levels'].forEach(i=>$(i).
   $('mainBtn').insertAdjacentHTML('afterend','<button class="btn-s" onclick="history.replaceState(null,\'\',\'/\');location.reload()">Create my own game instead</button>')}
 {const n=localStorage.getItem('lanChessName');if(ONLY)showStep(true);else if(n){$('hiName').textContent=n;showStep(true)}else showStep(false)} // name first, then everything else
 for(const n of ['gesturestart','gesturechange'])document.addEventListener(n,e=>{if(matchMedia('(pointer:coarse)').matches)e.preventDefault()},{passive:false}); // iPhones ignore the page's no-zoom setting
-if(ONLY){if(anSent)anShared();else if(!mode3d)anOpen()}else{refreshRooms();start().catch(()=>{}).then(anShared)}
+if(ONLY){if(anSent)anShared();else if(!mode3d&&innerWidth>760)anOpen()}else{refreshRooms();start().catch(()=>{}).then(anShared)}
 </script></body></html>

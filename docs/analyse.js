@@ -58,7 +58,7 @@ async function anFind(id, user, say, live) { // newest month first; null if this
 }
 
 /* ---------- the window on the main screen ---------- */
-function anLobby() { $('anBtn').innerHTML = '<b><svg class="ico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>Analyse a game</b><span>Paste a chess.com link or PGN</span>'; demoList(); }
+function anLobby() { $('anBtn').innerHTML = '<b><svg class="ico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>Analyse a game</b><span>Paste a chess.com link or PGN</span>'; }
 // Where to tap in chess.com, as small pictures: [what is lit up, name of the button, where it is]. The first way is the one shown.
 const AN_HOW = {
   ios: { link: [['bar', 'Options', 'bottom bar'], ['menu', 'Share Game', 'in the menu'], ['copy', 'Copy link', 'then come back']],

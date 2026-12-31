@@ -30,7 +30,7 @@ const DEMOS = [
 const DEMO_STEP = 1500, DEMO_READ = 4500; // time on an ordinary move, and on one with a note
 let demoT = null, demoAt = 0; // the timer while a demo is playing, and the move it has reached
 
-function demoShow(on) { $('demos').hidden = !on; if (on) $('demos').scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }); } // the Demo switch
+function demoShow(on) { if (on && !$('demos').children.length) demoList(); $('demos').hidden = !on; if (on && $('demos').scrollIntoView) $('demos').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } // the Demo switch
 function demoList() { // the buttons under it
   $('demos').innerHTML = DEMOS.map((d, i) => '<button type="button" class="btn-s" onclick="demoOpen(' + i + ')"><b>' + esc(d.name) + '</b><span>' + esc(d.by) + ', ' + d.year + '</span></button>').join('');
 }

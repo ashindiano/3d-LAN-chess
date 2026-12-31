@@ -22,7 +22,7 @@ Just want to know where your last game went wrong? The [analyse page][demo] does
 
 The whole window is the scene, and the board floats in it. Every piece is drawn from thousands of points of light, live in your browser.
 
-- **Turn it.** Drag the scene to look from any side. Scroll or pinch to zoom, and press **Reset view** to go back.
+- **Turn it.** Drag the scene to look from any side, and scroll to zoom. On a phone, use two fingers: pinch to zoom in on a spot, slide to move the board, twist to turn it. **Reset view** puts it back.
 - **Hear it.** Every square has its own two-note sound. Pick up a piece, and each square it can move to shows the shape of that sound.
 - **Or keep it flat.** The switch at the top changes everything between 3D and 2D, and your browser remembers your choice.
 

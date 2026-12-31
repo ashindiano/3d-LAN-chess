@@ -16,6 +16,8 @@ for (const [from, to] of [
   if (html.split(from).length !== 2) throw new Error('index.html changed: expected exactly one ' + from);
   html = html.replace(from, () => to);
 }
+// each script's address changes with its contents, so a browser never mixes a new page with old scripts it has saved
+html = html.replace(/src="([\w-]+\.js)"/g, (_, f) => 'src="' + f + '?v=' + require('crypto').createHash('sha1').update(fs.readFileSync(path.join(OUT, f))).digest('hex').slice(0, 8) + '"');
 fs.writeFileSync(path.join(OUT, 'index.html'), html);
 fs.writeFileSync(path.join(OUT, '.nojekyll'), ''); // GitHub Pages: serve the files as they are
 console.log('Built ' + path.relative(process.cwd(), OUT) + '/');

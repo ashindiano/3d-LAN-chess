@@ -73,7 +73,7 @@ function sigView(n) {
   });
   const flat = [bd, $('rvArrows' + sfx)], badge = $('rvBadge' + sfx), goal = [0, 0, 0, 0];
   let cells = [], seen = null, flip = null, slow = 0, az = 0, el = sigBase().el, zoom = 1, css = '', reached = '';
-  const look = { az: 0, el: 0, zoom: 1 }, fingers = new Map(); let turned = 0, pinch = 0; // how far you have turned the scene
+  const look = { az: 0, el: 0, zoom: 1, s: 1, x: 0, y: 0 }, now = { s: 1, x: 0, y: 0 }, fingers = new Map(); let turned = 0, spot = [0, 0]; // how far you have turned the scene; s, x, y: enlarged and moved by two fingers
   const cast = sigCast(R);
 
   function read() { // the squares were repainted: match the 3D pieces to them
@@ -93,8 +93,8 @@ function sigView(n) {
     });
   }
   function tilt() { // the matrix that lays the flat board onto the 3D one
-    const B = bd.offsetWidth, g = R.stage, W = cv.clientWidth, Hh = cv.clientHeight, m = R.vp, s = flip ? -1 : 1, k = 8 * s / B, C = i => [m[i] * k, m[8 + i] * k, m[12 + i] - 4 * s * (m[i] + m[8 + i])], x = C(0), y = C(1), w = C(3), d = w[2], o = [];
-    for (const c of [0, 1, 2]) { if (c === 2) o.push(0, 0, 1, 0); o.push(((x[c] + w[c]) / 2 * W - g.x * w[c]) / d, ((w[c] - y[c]) / 2 * Hh - g.y * w[c]) / d, 0, w[c] / d); }
+    const B = bd.offsetWidth, W = cv.clientWidth, Hh = cv.clientHeight, m = R.vp, s = flip ? -1 : 1, k = 8 * s / B, C = i => [m[i] * k, m[8 + i] * k, m[12 + i] - 4 * s * (m[i] + m[8 + i])], x = C(0), y = C(1), w = C(3), d = w[2], o = [];
+    for (const c of [0, 1, 2]) { if (c === 2) o.push(0, 0, 1, 0); o.push(((x[c] + w[c]) / 2 * W - spot[0] * w[c]) / d, ((w[c] - y[c]) / 2 * Hh - spot[1] * w[c]) / d, 0, w[c] / d); }
     const t = 'matrix3d(' + o.map(v => +v.toFixed(9)).join(',') + ')'; if (t !== css) { css = t; for (const e of flat) { e.style.transformOrigin = '0 0'; e.style.transform = t; } }
     if (badge.style.display !== 'none') { badge.style.transformOrigin = -badge.offsetLeft + 'px ' + -badge.offsetTop + 'px'; badge.style.transform = t + ' translate(-70%,-30%)'; }
   }
@@ -104,24 +104,40 @@ function sigView(n) {
   const inside = e => { const b = cv.getBoundingClientRect(); return e.clientX >= b.left && e.clientX < b.right; }; // two boards share the window
   const scene = e => v.on && box.offsetWidth && inside(e) && ([cv, box, wrap, $('game'), document.body, document.documentElement].includes(e.target) || bd.contains(e.target));
   const turnedView = () => { document.documentElement.classList.toggle('turned', $$sig().some(x => x.turned())); };
-  addEventListener('pointerdown', e => { // drag anywhere but a piece you can move to turn the scene; two fingers or the wheel zoom
+  // One finger or the mouse, anywhere but on a piece you can move, turns the scene. Two fingers, anywhere on it, work like a map:
+  // pinch to zoom at that spot, slide to move the board, twist to turn it. The wheel zooms too.
+  let two = false, grip = null, twist = 0; // two: this touch became a two-finger one; twist: turned so far, true once it is clearly meant
+  const hold = () => { const [a, b] = [...fingers.values()], dx = b[0] - a[0], dy = b[1] - a[1]; return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, d: Math.max(20, Math.hypot(dx, dy)), a: Math.atan2(dy, dx) }; };
+  addEventListener('pointerdown', e => {
     if (!inside(e)) return; if (!v.on) { $('ghost').style.opacity = ''; return; } $('ghost').style.opacity = 0; sigPtr = e;
-    if (drag || e.button || !scene(e)) return; if (!fingers.size) turned = 0; fingers.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0;
+    const touch = e.pointerType === 'touch'; if (e.button || drag && !touch) return;
+    if (!scene(e) && !(touch && fingers.size && !e.target.closest('button,input,textarea,select,a'))) return;
+    if (!fingers.size) { turned = 0; two = false; } fingers.set(e.pointerId, [e.clientX, e.clientY]); if (fingers.size < 2) return;
+    two = true; turned = 99; grip = hold(); twist = 0;
+    if (drag) { const on = drag.on; drag = null; $('ghost').style.display = 'none'; if (on) { sel = null; legal = []; if (S && S.fen) render(); } } // it was never about the piece under the finger
   }, sig);
   addEventListener('pointermove', e => {
     if (drag && drag.id === e.pointerId) sigPtr = e; const p = fingers.get(e.pointerId); if (!p) return;
-    const dx = e.clientX - p[0], dy = e.clientY - p[1]; fingers.set(e.pointerId, [e.clientX, e.clientY]); turned += Math.hypot(dx, dy); if (turned < 8) return;
-    if (fingers.size === 1) { look.az -= dx * .006; look.el = clamp(look.el + dy * .005, .25 - sigBase().el, 1.5 - sigBase().el); }
-    else { const [a, b] = [...fingers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) look.zoom = clamp(look.zoom * pinch / d, .5, 1.6); pinch = d; }
+    const dx = e.clientX - p[0], dy = e.clientY - p[1]; fingers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (!two) {
+      if (drag) return; turned += Math.hypot(dx, dy); if (turned < 8) return;
+      look.az -= dx * .006; look.el = clamp(look.el + dy * .005, .25 - sigBase().el, 1.5 - sigBase().el);
+    } else {
+      if (fingers.size < 2) return; // the last finger leaving
+      const g = hold(), b = box.getBoundingClientRect(), s = clamp(look.s * g.d / grip.d, .6, 5), k = s / look.s, lim = b.width * s * .6, mid = b.width * (s - 1) / 2, da = Math.atan2(Math.sin(g.a - grip.a), Math.cos(g.a - grip.a));
+      look.x = clamp(g.x - b.left - (grip.x - b.left - look.x) * k, -lim - mid, lim - mid); look.y = clamp(g.y - b.top - (grip.y - b.top - look.y) * k, -lim - mid, lim - mid); look.s = s;
+      if (twist === true) look.az += da; else if (Math.abs(twist += da) > .14) twist = true;
+      grip = g;
+    }
     turnedView();
   }, sig);
-  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (!fingers.delete(e.pointerId)) return; pinch = 0; if (turned >= 8) { noClick = true; setTimeout(() => noClick = false, 0); } }, sig);
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (!fingers.delete(e.pointerId)) return; if (fingers.size > 1) grip = hold(); if (turned >= 8) { noClick = true; setTimeout(() => noClick = false, 0); } }, sig);
   addEventListener('click', e => { if (noClick && v.on && bd.contains(e.target)) e.stopPropagation(); }, { capture: true, signal: ac.signal });
   addEventListener('wheel', e => { if (!scene(e)) return; if (innerWidth <= 920) return; e.preventDefault(); look.zoom = clamp(look.zoom * Math.exp(e.deltaY * .001), .5, 1.6); turnedView(); }, { passive: false, signal: ac.signal });
 
   const v = {
     on: false, box, R,
-    turned: () => !!(look.az || look.el || look.zoom !== 1), straighten() { look.az = Math.atan2(Math.sin(look.az), Math.cos(look.az)); const k = flip ? Math.PI : 0; az = k + Math.atan2(Math.sin(az - k), Math.cos(az - k)); look.az = look.el = 0; look.zoom = 1; turnedView(); },
+    turned: () => !!(look.az || look.el || look.zoom !== 1 || look.s !== 1 || look.x || look.y), straighten() { look.az = Math.atan2(Math.sin(look.az), Math.cos(look.az)); const k = flip ? Math.PI : 0; az = k + Math.atan2(Math.sin(az - k), Math.cos(az - k)); look.az = look.el = look.x = look.y = 0; look.zoom = look.s = 1; turnedView(); },
     toggle(on) { v.on = on; css = ''; seen = null; cast.clear(); flip = null; if (!on) { for (const e of flat) e.style.transform = e.style.transformOrigin = ''; badge.style.transform = badge.style.transformOrigin = ''; if (S && S.fen) render(); } },
     frame(t, dt, raw) {
       if (bd.firstChild !== seen) { seen = bd.firstChild; read(); } if (!cells.length) return;
@@ -134,9 +150,10 @@ function sigView(n) {
         for (let j = 0; j < 4; j++) R.sq[c.i * 4 + j] += (goal[j] - R.sq[c.i * 4 + j]) * ease(12);
       }
       cast.step(dt, { anim: lookPrefs(n).anim, danger, chosen, held: sigPtr && held, at: () => floor(sigPtr, .2) });
-      const base = sigBase(), k = ease(8), still = SIG_CALM || held ? 0 : 1, A = (flip ? Math.PI : 0) + look.az + still * Math.sin(t * .31) * .03, E = clamp(base.el + look.el + still * Math.sin(t * .23) * .012, .25, 1.5);
+      const base = sigBase(), k = ease(8), still = SIG_CALM || held || fingers.size ? 0 : 1, A = (flip ? Math.PI : 0) + look.az + still * Math.sin(t * .31) * .03, E = clamp(base.el + look.el + still * Math.sin(t * .23) * .012, .25, 1.5);
       az += (A - az) * k; el += (E - el) * k; zoom += (look.zoom - zoom) * k; // it floats: a slow drift, never quite still
-      const a = cv.getBoundingClientRect(), b = box.getBoundingClientRect(); R.stage = { x: b.left - a.left, y: b.top - a.top, size: b.width };
+      const a = cv.getBoundingClientRect(), b = box.getBoundingClientRect(); spot = [b.left - a.left, b.top - a.top]; const q = ease(fingers.size ? 40 : 12); for (const i in now) now[i] += (look[i] - now[i]) * q;
+      R.stage = { x: spot[0] + now.x, y: spot[1] + now.y, size: b.width * now.s };
       R.resize(); R.camera(az, el, base.dist * zoom, SIG_TY + still * Math.sin(t * .5) * .05); reach(); tilt(); R.draw(t, dt, cast.shown());
     }
   };

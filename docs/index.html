@@ -2,10 +2,11 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chess Analysis"><meta name="theme-color" content="#302e2b">
 <link rel="icon" type="image/png" href="apple-touch-icon.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<title>Chess Analysis</title><script>window.ANALYSE_ONLY=true</script><script src="chess.js"></script><script src="review.js"></script><script src="puzzles.js"></script><script src="openings-data.js"></script><script src="openings.js"></script><script src="cpu.js"></script><script src="analyse.js"></script>
+<title>Chess Analysis</title><script>window.ANALYSE_ONLY=true</script><script src="chess.js"></script><script src="review.js"></script><script src="puzzles.js"></script><script src="openings-data.js"></script><script src="openings.js"></script><script src="cpu.js"></script><script src="analyse.js"></script><script src="demo.js"></script><script src="signal-gl.js"></script><script src="view3d.js"></script>
 <link rel="icon" href="pieces/wN.svg">
 <style>
-:root{--light:#ebecd0;--dark:#739552;--bg:#302e2b;--panel:#262522;--panel2:#1f1e1b;--line:#3c3a37;--txt:#c3c2c1;--mute:#8b8987;--green:#81b64c;--green-d:#45753c;
+:root{--light:#ebecd0;--dark:#739552;--bg:#302e2b;--panel:#262522;--panel2:#1f1e1b;--line:#3c3a37;--txt:#c3c2c1;--mute:#8b8987;--green:#81b64c;--green-d:#45753c;--green-h:#a3d160;
+  --btn:#3c3a37;--btn-h:#4a4845;--btn-d:#2a2825;--card:#2f2d2a;--card-h:#3a3835;--on:#33402a;--raise:#45433f;--raise2:#4b4946;--knob:#55524e;--bar:44px;
   --B0:min(calc(100dvh - 190px),calc(100vw - 460px),680px);--B:var(--B0);--sq:calc(var(--B)/8)}
 /* snap board to a multiple of 8px: whole-pixel squares = crisp pieces and edges on 1x PC screens */
 @supports(width:round(down,10px,8px)){:root{--B:round(down,var(--B0),8px)}}
@@ -15,10 +16,10 @@ body{background:var(--bg);color:var(--txt);font:14px/1.4 -apple-system,"Segoe UI
 button{font:inherit;border:0;cursor:pointer;color:#fff;border-radius:6px}
 button:disabled{opacity:.4;cursor:default}
 .btn-g{background:var(--green);font-weight:700;font-size:17px;padding:13px;width:100%;box-shadow:0 4px 0 var(--green-d);margin-bottom:4px;text-shadow:0 1px 0 #0003}
-.btn-g:hover:not(:disabled){background:#a3d160}
-.btn-s{background:#3c3a37;color:#e7e6e5;font-weight:600;padding:9px 12px;box-shadow:0 3px 0 #2a2825}
-.btn-s:hover:not(:disabled){background:#4a4845}
-input{font:inherit;width:100%;padding:12px 14px;border:1px solid #4a4845;border-radius:6px;background:#1f1e1b;color:#fff;outline:0}
+.btn-g:hover:not(:disabled){background:var(--green-h)}
+.btn-s{background:var(--btn);color:#e7e6e5;font-weight:600;padding:9px 12px;box-shadow:0 3px 0 var(--btn-d)}
+.btn-s:hover:not(:disabled){background:var(--btn-h)}
+input{font:inherit;width:100%;padding:12px 14px;border:1px solid var(--btn-h);border-radius:6px;background:var(--panel2);color:#fff;outline:0}
 input:focus{border-color:var(--green)}
 input.bad{border-color:#fa6b6b;animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
@@ -28,7 +29,7 @@ input.bad{border-color:#fa6b6b;animation:shake .35s}
 .lcols .lbl,.lcols .rhead{font-size:14px;color:#fff;letter-spacing:0;text-transform:none}
 #turnTag button{background:var(--green);font-weight:700;font-size:13px;padding:7px 12px;margin-top:8px;display:block}
 .lbl{font-size:12px;color:var(--mute);font-weight:700;letter-spacing:.5px;margin-bottom:-6px}
-#invite{display:none;background:#33402a;border:1px solid #4f6b39;border-radius:8px;padding:12px;margin-bottom:14px;color:#dfe9d4;font-size:13px}
+#invite{display:none;background:var(--on);border:1px solid #4f6b39;border-radius:8px;padding:12px;margin-bottom:14px;color:#dfe9d4;font-size:13px}
 #invite b{color:#fff;letter-spacing:2px}
 /* lobby */
 #lobby{background:var(--panel);padding:30px 28px;border-radius:12px;width:min(400px,100%);box-shadow:0 10px 40px #0006}
@@ -39,12 +40,12 @@ input.bad{border-color:#fa6b6b;animation:shake .35s}
 .stack{display:flex;flex-direction:column;gap:12px}
 .errtxt{color:#fa6b6b;font-size:13px;min-height:18px}
 .ask{color:#fff;font-size:18px;font-weight:700;margin-bottom:-2px}
-.hello{display:flex;justify-content:space-between;align-items:center;background:#2f2d2a;border-radius:8px;padding:10px 12px;margin-bottom:14px;color:var(--mute)}
+.hello{display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:8px;padding:10px 12px;margin-bottom:14px;color:var(--mute)}
 .hello b{color:#fff}.hello button{background:none;color:var(--green);font-weight:700;padding:2px 4px}.hello button:hover{text-decoration:underline}
 #step1 .btn-g{margin-top:2px}
 .rhead{font-size:12px;color:var(--mute);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin:14px 0 8px}
 #rooms{max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
-.room{display:flex;justify-content:space-between;align-items:center;background:#2f2d2a;border-radius:8px;padding:10px 12px}
+.room{display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:8px;padding:10px 12px}
 .room b{color:#fff}.room small{display:block;color:var(--mute);font-size:12px}
 .room button{padding:7px 14px;font-size:13px}
 .empty{color:var(--mute);font-size:13px;text-align:center;padding:14px;border:1px dashed var(--line);border-radius:8px}
@@ -57,7 +58,7 @@ input.bad{border-color:#fa6b6b;animation:shake .35s}
 .lside{min-width:0}.lside .pzbtns{margin:0 0 10px}.lside .pzbtns button{padding:12px 14px}
 .lside #rooms{margin-top:0}.lside .rhead{margin-top:26px}.lside #rooms{max-height:260px}
 @media(max-width:760px){#lobby.wide{padding:24px 20px;width:min(460px,100%)}.lcols{grid-template-columns:minmax(0,1fr);gap:30px}}
-.tcnow{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;background:#2f2d2a;padding:12px 14px;border-radius:8px}.tcnow:hover{background:#3a3835}.tcnow span{color:var(--green);font-weight:700;font-size:13px}
+.tcnow{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;background:var(--card);padding:12px 14px;border-radius:8px}.tcnow:hover{background:var(--card-h)}.tcnow span{color:var(--green);font-weight:700;font-size:13px}
 #ask{position:fixed;z-index:70;border-radius:0}#ask .modal{width:min(360px,90vw)}#ask .mb{flex-direction:row}#ask .mb button{flex:1;padding:12px;font-size:15px;font-weight:700;margin:0}
 #ask .mh p{font-size:14px;color:var(--txt);margin-top:8px}#ask h2{font-size:20px}
 /* game */
@@ -65,7 +66,7 @@ input.bad{border-color:#fa6b6b;animation:shake .35s}
 .wrap{display:flex;flex-direction:column;width:var(--B)}
 .player{display:flex;align-items:center;gap:10px;height:56px;padding:6px 0}
 .ava{width:42px;height:42px;border-radius:5px;display:grid;place-items:center;flex:none}
-.ava.w{background:#e8e6e1}.ava.b{background:#4b4946}.ava img{width:34px}
+.ava.w{background:#e8e6e1}.ava.b{background:var(--raise2)}.ava img{width:34px}
 .pinfo{flex:1;min-width:0}
 .pname{color:#fff;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dotOn{display:inline-block;width:8px;height:8px;border-radius:50%;background:#81b64c;margin-left:7px;vertical-align:middle}.dotOn.off{background:#6b6966}
@@ -128,7 +129,7 @@ input.bad{border-color:#fa6b6b;animation:shake .35s}
 .shead{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--panel2);border-bottom:1px solid var(--line)}
 .shead b{color:#fff;font-size:15px}
 .code{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:12px}
-.code button{background:#3c3a37;padding:4px 10px;font-weight:700;letter-spacing:2px;font-size:13px}
+.code button{background:var(--btn);padding:4px 10px;font-weight:700;letter-spacing:2px;font-size:13px}
 .status{padding:12px 14px;border-bottom:1px solid var(--line)}
 #status{color:#fff;font-weight:700;font-size:15px}
 #turnTag{font-size:12px;color:var(--mute);margin-top:2px}
@@ -138,11 +139,11 @@ input.bad{border-color:#fa6b6b;animation:shake .35s}
 .mrow:nth-child(even){background:#2b2a27}
 .mrow i{font-style:normal;color:var(--mute)}
 .mrow span{color:#e7e6e5;font-weight:600;padding:1px 6px;border-radius:3px;justify-self:start}
-.mrow span.cur{background:#4b4946;border-bottom:2px solid #6b6966}
-.mrow span{cursor:pointer}.mrow span:hover{background:#3c3a37}
+.mrow span.cur{background:var(--raise2);border-bottom:2px solid #6b6966}
+.mrow span{cursor:pointer}.mrow span:hover{background:var(--btn)}
 .nav{display:flex;gap:6px;padding:8px 10px;border-top:1px solid var(--line);flex:none}
-.nav button{flex:1;background:#3c3a37;color:#e7e6e5;font-size:22px;font-weight:700;line-height:1;padding:7px 0 9px;box-shadow:0 3px 0 #2a2825}
-.nav button:hover:not(:disabled){background:#4a4845}
+.nav button{flex:1;background:var(--btn);color:#e7e6e5;font-size:22px;font-weight:700;line-height:1;padding:7px 0 9px;box-shadow:0 3px 0 var(--btn-d)}
+.nav button:hover:not(:disabled){background:var(--btn-h)}
 .past{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);box-shadow:0 2px 10px #0008;z-index:15;background:#000c;color:#fff;font-size:12px;font-weight:600;padding:5px 12px;border-radius:14px;display:none;cursor:pointer;white-space:nowrap}
 #pastTag b{color:var(--green)}
 .nomoves{color:var(--mute);text-align:center;padding:24px 10px;font-size:13px}
@@ -157,7 +158,7 @@ input.bad{border-color:#fa6b6b;animation:shake .35s}
 .badge{display:none;background:#e02828;color:#fff;font-size:11px;border-radius:9px;padding:0 6px;margin-left:5px;line-height:17px}
 .pane{flex:1;display:none;flex-direction:column;min-height:0}.pane.on{display:flex}
 #chatBox{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:13px}
-.msg{max-width:82%;padding:6px 10px;border-radius:12px 12px 12px 3px;background:#3c3a37;color:#eee;align-self:flex-start;word-wrap:break-word}
+.msg{max-width:82%;padding:6px 10px;border-radius:12px 12px 12px 3px;background:var(--btn);color:#eee;align-self:flex-start;word-wrap:break-word}
 .msg small{display:block;font-size:11px;font-weight:700;color:#a7c290}
 .msg.me{align-self:flex-end;background:#45753c;border-radius:12px 12px 3px 12px}.msg.me small{display:none}
 .msg.spec small{color:var(--mute)}
@@ -165,19 +166,19 @@ input.bad{border-color:#fa6b6b;animation:shake .35s}
 .chatin{display:flex;border-top:1px solid var(--line)}.chatin input{border:0;border-radius:0;background:var(--panel2)}
 .chatin button{background:var(--green);border-radius:0;padding:0 16px;font-weight:700}
 #roomInfo{padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;font-size:13px}
-.rbox{background:#2f2d2a;border-radius:8px;padding:10px 12px}
+.rbox{background:var(--card);border-radius:8px;padding:10px 12px}
 .rbox h4{font-size:11px;color:var(--mute);letter-spacing:1px;margin-bottom:6px}
 .rline{display:flex;align-items:center;gap:8px}.rline code{flex:1;color:#fff;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rline button{padding:6px 10px;font-size:12px}
 .prow{display:flex;justify-content:space-between;padding:3px 0;color:#e7e6e5}.prow span{color:var(--mute)}
 .rbtns{display:flex;gap:8px}.rbtns button{flex:1}
 .danger{background:#7a2e2a;box-shadow:0 3px 0 #4e1d1a}.danger:hover{background:#94372f}
-.gear{position:absolute;top:18px;right:18px;width:38px;height:38px;background:#3c3a37;font-size:19px;border-radius:8px}.gear:hover{background:#4a4845}
+.gear{position:absolute;top:18px;right:18px;width:38px;height:38px;background:var(--btn);font-size:19px;border-radius:8px}.gear:hover{background:var(--btn-h)}
 #lobby{position:relative}
 .tcs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.tc{background:#2f2d2a;border:2px solid transparent;padding:7px 2px;border-radius:8px;display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.tc{background:var(--card);border:2px solid transparent;padding:7px 2px;border-radius:8px;display:flex;flex-direction:column;align-items:center;line-height:1.2}
 .tc b{font-size:14px;color:#fff}.tc small{font-size:10px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px}
-.tc.on{border-color:var(--green);background:#33402a}.tc:hover{background:#3a3835}
+.tc.on{border-color:var(--green);background:var(--on)}.tc:hover{background:var(--card-h)}
 .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.cols .tc img{width:26px;height:26px}
 .room .acts2{display:flex;gap:6px}
 #settings{position:fixed;z-index:60;border-radius:0}
@@ -186,6 +187,12 @@ input.bad{border-color:#fa6b6b;animation:shake .35s}
 .th{background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mute);font-size:10px;font-weight:600}
 .sw{display:grid;grid-template:1fr 1fr/1fr 1fr;width:100%;aspect-ratio:1;border-radius:6px;overflow:hidden;border:2px solid transparent}
 .th.on .sw{border-color:var(--green)}.th.on{color:#fff}
+/* 3D view (view3d.js): the drawn board, with the real squares invisible on top of it */
+.sigcv{position:fixed;inset:0;width:100vw;height:100dvh;z-index:-1}.dual #wrap1 .sigcv{width:50vw}.dual #wrap2 .sigcv{left:50vw;width:50vw}
+.sig3d #board,.sig3d #board2{overflow:visible;box-shadow:none!important;animation:none!important}.sig3d .sq{background:none!important;box-shadow:none!important}.sig3d .sq:after{display:none}
+.sig3d .piece{opacity:0;pointer-events:auto}.sig3d .dot,.sig3d .ring,.sig3d #lmArrow,.sig3d #lmArrow2{display:none}
+.sig3d .co{color:#8fa3ab!important;font-weight:500;font-size:calc(var(--sq)*.24);pointer-events:none}.sig3d .co.rk{left:-26%;top:38%}.sig3d .co.fl{right:42%;bottom:-32%}
+.sig3d .bwrap{filter:none!important}.dual .sig3d.wait .sigcv{opacity:.6}.dual .sigcv{transition:opacity .3s}
 .tog{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer;color:#e7e6e5;font-size:14px}
 .tog small{display:block;color:var(--mute);font-size:11px}
 .tog input{width:20px;height:20px;accent-color:var(--green);flex:none}
@@ -206,45 +213,49 @@ input.bad{border-color:#fa6b6b;animation:shake .35s}
 .sq.pzok{box-shadow:inset 0 0 0 100vmax #81b64c99}
 #board.pzshake{animation:shake .35s}
 .pzbtns{display:flex;gap:8px;margin:-4px 0 14px}.pzbtns button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:9px 12px;font-size:14px;text-align:left}.pzbtns button span{color:var(--mute);font-weight:500;font-size:12px}
-.pzdots{display:flex;gap:5px}.pzdots i{flex:1;height:6px;border-radius:3px;background:#45433f}.pzdots i.clean{background:#81b64c}.pzdots i.help{background:#e3aa24}.pzdots i.shown{background:#cf3a32}.pzdots i.now{box-shadow:0 0 0 2px #e8e6e1}
+.pzdots{display:flex;gap:5px}.pzdots i{flex:1;height:6px;border-radius:3px;background:var(--raise)}.pzdots i.clean{background:#81b64c}.pzdots i.help{background:#e3aa24}.pzdots i.shown{background:#cf3a32}.pzdots i.now{box-shadow:0 0 0 2px #e8e6e1}
 .oplan{margin:0;padding-left:18px;color:#e7e6e5;line-height:1.45;display:flex;flex-direction:column;gap:4px}
 .opthem{color:var(--mute)}.opthem b{color:#e7e6e5}.opyou{color:var(--green);font-weight:700}.opsofar{color:var(--mute);font-size:12px}
 .rvnav .opgo{font-size:13px;padding:9px 12px;box-shadow:0 3px 0 var(--green-d);margin:0}
-.oplv{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--mute)}.oplv select{font:inherit;color:#fff;background:#3c3a37;border:1px solid #4a4845;border-radius:6px;padding:7px 8px}
+.oplv{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--mute)}.oplv select{font:inherit;color:#fff;background:var(--btn);border:1px solid var(--btn-h);border-radius:6px;padding:7px 8px}
 .cols.two{grid-template-columns:1fr 1fr}
-#pairRnd{appearance:none;-webkit-appearance:none;position:relative;width:36px;height:20px;padding:0;border:0;border-radius:10px;background:#55524e;cursor:pointer}#pairRnd::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}#pairRnd:checked{background:var(--green)}#pairRnd:checked::after{transform:translateX(16px)}#pairRnd:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#pairRnd{appearance:none;-webkit-appearance:none;position:relative;width:36px;height:20px;padding:0;border:0;border-radius:10px;background:var(--knob);cursor:pointer}#pairRnd::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}#pairRnd:checked{background:var(--green)}#pairRnd:checked::after{transform:translateX(16px)}#pairRnd:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .sw2{display:inline-flex;align-items:center;gap:9px;background:none;padding:4px 0;font-size:13px;font-weight:600;color:var(--mute)}
-.sw2 i{position:relative;width:36px;height:20px;border-radius:10px;background:#55524e}.sw2 i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw2 i{position:relative;width:36px;height:20px;border-radius:10px;background:var(--knob)}.sw2 i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
 .sw2.on i{background:var(--green)}.sw2.on i::after{transform:translateX(16px)}.sw2:not(.on) span:first-child,.sw2.on span:last-child{color:#fff}
-#pair{position:relative;background:#2f2d2a;border-radius:8px}
-.prw{display:flex;align-items:center;gap:12px;padding:10px 60px 10px 12px;cursor:text}.prw+button+.prw{border-top:1px solid #45433f}
+#pair{position:relative;background:var(--card);border-radius:8px}
+.prw{display:flex;align-items:center;gap:12px;padding:10px 60px 10px 12px;cursor:text}.prw+button+.prw{border-top:1px solid var(--raise)}
 .prw .ava img{width:32px}.prw .pf{flex:1;min-width:0}.prw small{display:block;color:var(--mute);font-size:12px}
-.prw input{background:none;border:0;border-bottom:2px solid #4a4845;border-radius:0;padding:3px 0;font-weight:700;font-size:16px}.prw input:focus{border-color:var(--green)}.prw input.bad{border-color:#fa6b6b}
-#pair.rnd #pairSwap,#pair.rnd .ava img{display:none}#pair.rnd .ava{background:#45433f}#pair.rnd .ava::after{content:'?';color:#fff;font-size:22px;font-weight:800}#pair.rnd .prw{padding-right:12px}
-#pairSwap{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:40px;height:40px;padding:0;border-radius:50%;background:#45433f;color:#fff;font-size:18px}#pairSwap:hover{background:#56534f}
-.rvnav button.on{background:#4b4946;box-shadow:inset 0 0 0 2px var(--green)}
+.prw input{background:none;border:0;border-bottom:2px solid var(--btn-h);border-radius:0;padding:3px 0;font-weight:700;font-size:16px}.prw input:focus{border-color:var(--green)}.prw input.bad{border-color:#fa6b6b}
+#pair.rnd #pairSwap,#pair.rnd .ava img{display:none}#pair.rnd .ava{background:var(--raise)}#pair.rnd .ava::after{content:'?';color:#fff;font-size:22px;font-weight:800}#pair.rnd .prw{padding-right:12px}
+#pairSwap{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:40px;height:40px;padding:0;border-radius:50%;background:var(--raise);color:#fff;font-size:18px}#pairSwap:hover{background:#56534f}
+.rvnav button.on{background:var(--raise2);box-shadow:inset 0 0 0 2px var(--green)}
 body.solo .clock,body.solo .code,body.solo .nav,body.solo #rematchBtn,body.solo #drawBox,body.solo .caps{display:none!important}
 body.solo .tabs button:not([data-t=puzzles]){display:none}
 body.ana .clock,body.ana .code,body.ana #rematchBtn,body.ana .dotOn,body.ana .tabs :is([data-t=chat],[data-t=room]){display:none!important}
 #analyse{position:fixed;z-index:60;border-radius:0}#analyse .set{width:min(440px,94vw)}#analyse .mb{gap:10px;padding-bottom:14px}#analyse .stack{gap:10px}#analyse .lbl{margin:0 0 6px}
-#anText{font:inherit;font-size:16px;display:block;width:100%;height:120px;resize:vertical;padding:12px 14px;border:1px solid #4a4845;border-radius:6px;background:#1f1e1b;color:#fff;outline:0}#anText:focus{border-color:var(--green)}
+#anText{font:inherit;font-size:16px;display:block;width:100%;height:120px;resize:vertical;padding:12px 14px;border:1px solid var(--btn-h);border-radius:6px;background:var(--panel2);color:#fff;outline:0}#anText:focus{border-color:var(--green)}
 @media(max-height:620px){#anText{height:76px}}
-#anHow .seg{display:flex;gap:4px;margin-bottom:10px;background:var(--panel2);border-radius:8px;padding:3px}#anHow .seg button{flex:1;min-width:0;padding:7px 4px;font-size:13px;font-weight:700;border-radius:6px;background:none;color:var(--mute)}#anHow .seg .on{background:#3c3a37;color:#fff}
+#anHow .seg{display:flex;gap:4px;margin-bottom:10px;background:var(--panel2);border-radius:8px;padding:3px}#anHow .seg button{flex:1;min-width:0;padding:7px 4px;font-size:13px;font-weight:700;border-radius:6px;background:none;color:var(--mute)}#anHow .seg .on{background:var(--btn);color:#fff}
 #anSteps{list-style:none;margin:0;padding:0;display:flex;justify-content:center;gap:8px}#anSteps li{flex:1;min-width:0;max-width:120px;text-align:center;font-size:12px;line-height:1.3;color:var(--mute)}#anSteps b{display:block;color:#fff;font-size:13px}
 #anSteps svg{display:block;width:100%;height:104px;margin-bottom:6px}#anWay{display:block;margin:8px auto 0;padding:4px 8px;background:none;color:var(--green);font-size:13px;font-weight:600}#anText.mt{height:52px;min-height:52px}
+#demo{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}#demo .tog{border:0;padding:4px 0}#demo .tog span{font-weight:700}#demo .tog small{font-weight:400;font-size:12px}
+#demoOn{appearance:none;box-sizing:border-box;width:36px;height:20px;margin:0;padding:0!important;border:0!important;border-radius:10px!important;background:var(--btn-h);position:relative;cursor:pointer;transition:background .15s}#demoOn::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}#demoOn:checked{background:var(--green)}#demoOn:checked::after{left:18px}#demoOn:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+#demos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}#demos[hidden]{display:none}@media(max-width:760px){#demos{grid-template-columns:1fr 1fr}}#demos button{text-align:left;padding:9px 12px;min-width:0}#demos b,#demos span{display:block;font-size:13px;line-height:1.35}#demos span{color:var(--mute);font-weight:500;font-size:12px}
+#navPlay svg{width:16px;height:16px;fill:currentColor;vertical-align:-2px}.rvcard.demo{gap:3px;line-height:1.45;color:#e7e6e5;min-height:64px;box-sizing:border-box}.rvw #review>.rvcard.demo{order:-1}
 #anSide .cols{display:flex;gap:8px}#anSide .cols button{flex:1;min-width:0;overflow-wrap:anywhere}
 .rvtog{background:none;padding:2px 0;text-align:left;font-size:11px;color:var(--mute);font-weight:700;letter-spacing:1px;text-transform:uppercase;border-radius:0}.rvtog:hover{color:#fff}
 .rvsub{font-size:11px;color:var(--mute);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-top:2px}
 .rvkeys{display:flex;flex-direction:column;gap:5px}
 .rvkeys button{display:flex;align-items:center;gap:8px;text-align:left;padding:7px 10px;font-size:13px}.rvkeys button span{margin-left:auto;color:var(--mute);font-weight:600}
-.rvkeys button.on{background:#4b4946}
-.rvcard{background:#2f2d2a;border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.rvkeys button.on{background:var(--raise2)}
+.rvcard{background:var(--card);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
 .rvhead{display:flex;align-items:center;gap:8px;color:#fff;font-weight:700;font-size:14px}
 .rvhead .ev{margin-left:auto;font:600 13px ui-monospace,Menlo,Consolas,monospace;color:var(--mute)}
 .rvwhy{color:#e7e6e5;line-height:1.45}
-.rvline{display:flex;gap:8px;padding:4px 7px;border-radius:4px;background:#262522;font-size:12px;color:#c3c2c1}
+.rvline{display:flex;gap:8px;padding:4px 7px;border-radius:4px;background:var(--panel);font-size:12px;color:#c3c2c1}
 .rvline b{min-width:40px;color:#fff;font:600 12px ui-monospace,Menlo,Consolas,monospace}.rvline.mine{box-shadow:inset 0 0 0 1px #6b6966}
-.rvprog{height:8px;background:#3c3a37;border-radius:4px;overflow:hidden}.rvprog i{display:block;height:100%;background:var(--green);transition:width .2s}
+.rvprog{height:8px;background:var(--btn);border-radius:4px;overflow:hidden}.rvprog i{display:block;height:100%;background:var(--green);transition:width .2s}
 .rvnav{display:flex;gap:6px}.rvnav button{flex:1;font-size:13px}
 #lmArrow,#lmArrow2{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}.tabletop #lmArrow2{display:none} /* last move: over the squares, under the pieces */
 #rvArrows,#rvArrows2{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;display:none}
@@ -254,7 +265,7 @@ body.ana .clock,body.ana .code,body.ana #rematchBtn,body.ana .dotOn,body.ana .ta
 @media(max-width:920px){
   #evalBar,#evalBar2{left:-11px;width:7px}
   body{padding:6px;align-items:flex-start}
-  :root{--B0:min(calc(100vw - 36px),calc(100dvh - 140px),560px)}
+  :root{--B0:min(calc(100vw - 36px),calc((100dvh - var(--bar)) - 140px),560px)}
   #game{flex-direction:column;align-items:center;gap:8px;width:100%}
   .side{width:var(--B);max-height:none;height:min(420px,70dvh)}
   .player{height:50px;padding:4px 2px}.ava{width:36px;height:36px}.ava img{width:28px}
@@ -272,9 +283,9 @@ body.rvw #pastTag{display:none!important} /* it covered the pieces; » goes to t
   .rvw .acts{order:6;border-bottom:0;border-top:1px solid var(--line);padding:3px 8px}.rvw .acts button{font-size:0;background:none;box-shadow:none;padding:6px 0;color:var(--mute)}.rvw .acts button b{font-size:17px}.rvw .acts .fsb svg{margin:0}
   .rvw #review{padding:8px 10px;gap:8px}.rvw #review>*{flex:none;order:2}.rvw #review>.rvcard{order:0}.rvw #review>.rvnav{order:1} /* this move first, the summary below it */
 }
-@media(max-width:920px) and (orientation:portrait){.rvw .side{height:max(300px,calc(100dvh - var(--B) - 130px))}} /* everything on one screen; only the review scrolls */
+@media(max-width:920px) and (orientation:portrait){.rvw .side{height:max(300px,calc((100dvh - var(--bar)) - var(--B) - 130px))}} /* everything on one screen; only the review scrolls */
 @media(max-width:920px) and (orientation:landscape) and (max-height:520px){
-  :root{--B0:min(calc(100dvh - 130px),calc(100vw - 350px))}
+  :root{--B0:min(calc((100dvh - var(--bar)) - 130px),calc(100vw - 350px))}
   #game{flex-direction:row;align-items:flex-start}.side{width:auto;flex:1;height:calc(var(--B) + 100px)}
 }
 .pset{display:none}html:not(.dual) .pset{display:none!important}.dual .wrap{position:relative}.pset .modal.set{width:100%;height:100%;max-height:none}.pset .mb{flex:1}
@@ -310,12 +321,12 @@ html:not(.dual) .own,html:not(.dual) .note{display:none!important}.apr .mh{paddi
 .ctl button{white-space:nowrap;flex:1;min-width:0;padding:10px 4px;font-size:13px}.ctl span{flex:2;min-width:0;font-size:13px;font-weight:600;color:#fff}.ctl .btn-g{width:auto;margin:0;box-shadow:0 3px 0 var(--green-d)}
 .dual .wrap.act #board,.dual .wrap.act #board2{box-shadow:0 0 0 4px var(--green),0 6px 30px #0007}
 .dual #over{position:fixed;z-index:60;border-radius:0}
-:root.dual{--B0:min(calc(100dvh - 134px),calc((100vw - 340px)/2),720px)}
+:root.dual{--B0:min(calc((100dvh - var(--bar)) - 134px),calc((100vw - 340px)/2),720px)}
 @media(max-width:999px){
-  :root.dual{--B0:min(calc(100dvh - 134px),calc((100vw - 56px)/2),720px)}
+  :root.dual{--B0:min(calc((100dvh - var(--bar)) - 134px),calc((100vw - 56px)/2),720px)}
   .dual #game{flex-direction:row;flex-wrap:wrap;gap:18px;align-items:flex-start}.dual .side{order:4;width:calc(var(--B)*2 + 18px);max-height:none;height:min(420px,70dvh)}
 }
-@media(min-width:701px){:root.dual.reviewing{--B0:max(288px,min(calc(100dvh - 414px),calc((100vw - 340px)/2),720px))}} /* boards make room for the review */
+@media(min-width:701px){:root.dual.reviewing{--B0:max(288px,min(calc((100dvh - var(--bar)) - 414px),calc((100vw - 340px)/2),720px))}} /* boards make room for the review */
 @media(max-height:520px) and (orientation:landscape){.dual .ctl{gap:4px}.dual .ctl .nf,.dual .dotOn{display:none}.dual .ctl button{font-size:11px;padding:10px 0}.dual .ctl button.nv{flex-basis:28px;margin:0}.dual .ctl button.nv.fsb{padding:0}.dual .clock{min-width:66px;font-size:15px}.dual .player{gap:7px}} /* phone held sideways: two small boards */
 html:not(.canfs) .fsb{display:none!important}.canfs .fsb{display:grid;place-items:center}.fsb svg{width:17px;height:17px}#fsLobby{right:64px}.canfs .acts .fsb{display:flex}.acts .fsb svg{width:18px;height:18px;margin:3px 0 1px}.ctl .fsb{height:38px}
 @media(max-width:1200px){.dual .ctl .nf{display:none}}.dual .code button{letter-spacing:1px;padding-left:7px;padding-right:7px}.dual .code{gap:5px}
@@ -352,12 +363,59 @@ html:not(.canfs) .fsb{display:none!important}.canfs .fsb{display:grid;place-item
 .tabletop .side{display:none}
 .tabletop.menu .side{display:flex;position:fixed;z-index:55;left:6px;right:6px;bottom:6px;width:auto;max-width:480px;margin:0 auto;max-height:none;height:min(560px,86dvh)}.tabletop.menu #menuBg{display:block;position:fixed;inset:0;z-index:54;background:#000a}
 .tabletop.menu.m2 .side{bottom:auto;top:6px;rotate:180deg}.tabletop.menu.m2 #ask .modal,.tabletop.menu.m2 #qr .modal{rotate:180deg}
-.tabletop .shead{display:flex;order:0}.tabletop #menuX{display:block;padding:7px 12px;font-size:13px;letter-spacing:0;background:#3c3a37}
+.tabletop .shead{display:flex;order:0}.tabletop #menuX{display:block;padding:7px 12px;font-size:13px;letter-spacing:0;background:var(--btn)}
 /* the analyse-only site (build-pages.js): the main screen is just the logo and the Analyse button */
 .only #step1,.only .hello,.only .lplay,.only .lside>:not(.an){display:none!important}
 @media(max-width:400px){.only .logo h1{font-size:19px}} /* clear of the buttons in the corner */
 .only #step2{display:block!important}.only #lobby.wide{width:min(460px,100%)}.only .lcols{display:block;margin-top:0}
+/* the 2D / 3D switch, and what 3D changes besides the boards */
+body{padding-top:calc(10px + var(--bar))}#viewSw{position:absolute;z-index:5;top:12px;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:20px;background:var(--panel);font-size:14px;font-weight:700}
+@media(max-height:520px) and (orientation:landscape){:root{--bar:32px}#viewSw{top:4px;padding:4px 12px}}
+.tabletop{--bar:0px}.tabletop #viewSw{display:none}
+.n3d{display:none;color:var(--mute);font-size:13px}.m3d:not(.tabletop) .n3d{display:block}.m3d:not(.tabletop) .themes{display:none}
+#viewRst,#scopeBox{display:none}
+/* 3D is a scene that fills the window. Nothing sits in a box: players, clocks, moves and buttons float over it as a display. */
+.m3d{--bg:#040607;--panel:#080e10;--panel2:#060a0c;--line:#22333a;--txt:#b4c3c8;--mute:#82969e;--green:#4fd694;--green-d:#1d7a50;--green-h:#7ff0b8;--btn:#0b1418b8;--btn-h:#1a2b32;--btn-d:transparent;--card:#0b1418a6;--card-h:#16242a;--on:#0d2f22c0;--raise:#16242a;--raise2:#1b2d34;--knob:#364c55;--ember:#ff9466;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+.m3d body{font-family:var(--mono);font-size:13px}
+.m3d :is(button,input,select,textarea,.modal,.room,.hello,.tc,.tcnow,.ava,.rbox,.rvcard,.empty,#pair,#invite,.pzmsg,.msg){border-radius:3px}
+.m3d :is(.btn-s,.nav button,.gear,.tcnow,.hello,.room,.rbox,#pair){box-shadow:inset 0 0 0 1px var(--line)}.m3d :is(.btn-s,.nav button,.gear,.tcnow):hover:not(:disabled){box-shadow:inset 0 0 0 1px #56717b}
+.m3d .btn-g,.m3d #turnTag button{color:#03130b;text-shadow:none;font-size:15px}.m3d .btn-g{box-shadow:0 0 28px #4fd69433}.m3d #turnTag button{font-size:12px}
+.m3d .tc{border-width:1px;border-color:var(--line)}.m3d .tc.on{border-color:var(--green)}.m3d .danger{background:#3a1418c0;box-shadow:inset 0 0 0 1px #7d3038}
+.m3d #viewSw{background:none;box-shadow:inset 0 0 0 1px var(--line);border-radius:3px}.m3d.turned #viewRst{display:block;position:absolute;z-index:5;top:12px;left:calc(50% + 84px);padding:7px 12px;font-size:12px;background:none;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}.m3d #viewRst:hover{color:#fff}.tabletop #viewRst{display:none!important}
+.m3d .modal{box-shadow:inset 0 0 0 1px var(--line),0 20px 70px #000}.m3d .modal .mh{background:none!important;border-bottom:1px solid var(--line)}.m3d .modal h2{font-weight:600;text-shadow:none}.m3d .modal .mh p{color:var(--mute)}
+/* players and clocks */
+.m3d .ava{background:none!important;box-shadow:none}.m3d .ava img{width:44px}.m3d .caps img{filter:none!important;scale:1.25}.m3d .pname{font-weight:600}.m3d .tpill{background:none;color:var(--green);padding:4px 0;font-weight:600}.m3d .tpill.opp{color:var(--mute)}.m3d .dotOn:not(.off){background:var(--green)}
+.m3d .clock,.m3d .player.turn .clock:not(.low){background:none;color:#5f747c;font-weight:300}.m3d .player.turn .clock:not(.low){color:#f2fbff;text-shadow:0 0 18px #9fd8ff80}.m3d .clock.low{color:var(--ember)}.m3d .clock.low.on{color:#ff6b57;text-shadow:0 0 18px #ff5a3c90}
+/* the side display */
+.m3d .side,.m3d .shead,.m3d .chatin input,.m3d #drawBox{background:none}.m3d .side{border-radius:0;overflow:visible}.m3d .shead{padding:0 0 12px;border:0}.m3d .shead b{font-weight:600}
+.m3d .status{padding:12px 0;border-bottom:0}.m3d #status{font-weight:600}.m3d .tabs{gap:18px}.m3d .tabs button{flex:none;padding:8px 0;font-weight:500}.m3d .tabs button.on{border-bottom-width:1px}
+.m3d .mrow{padding:3px 0;grid-template-columns:40px 1fr 1fr;background:none!important}.m3d .mrow span{font-weight:400;color:#dcebf2}.m3d .mrow span:nth-of-type(2){color:var(--ember)}.m3d .mrow span.cur{background:none;border-bottom:1px solid var(--green)}
+.m3d .nav{padding:12px 0;border:0}.m3d .nav button{font-size:18px;font-weight:400}.m3d .acts{padding:0;border:0;display:grid;grid-template-columns:repeat(3,1fr)}.m3d .acts button{padding:9px 2px}.m3d .acts button b{font-weight:400}.m3d :is(#chatBox,#roomInfo){padding:12px 0}.m3d :is(#review,#pzBox){padding-left:0!important;padding-right:0!important;background:none}
+.m3d .msg{background:none;padding:2px 0;color:#dcebf2;max-width:100%}.m3d .msg.me{color:var(--green);background:none;align-self:flex-start}.m3d .past{background:#040607cc;box-shadow:inset 0 0 0 1px var(--line);border-radius:3px}
+.m3d :is(#evalBar,#evalBar2){background:#16242a}.m3d #promoOpts{background:none}.m3d #promoOpts img{background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}.m3d #promoOpts img:hover{background:var(--on)}.m3d .ovic img{filter:none}
+.m3d .res-loss,.m3d .res-win,.m3d .res-draw,.m3d #over{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.m3d.dual .ctl button{font-size:12px}.m3d .themes~.lbl{margin-top:8px}
+/* one board on a computer: the scene is the page and the display sits in its corners */
+@media(min-width:921px){
+  :root.m3d:not(.dual){--B0:min(calc(100dvh - 30px),max(calc(100vw - 670px),440px))}
+  .m3d:not(.dual) .bwrap{position:fixed;left:calc(50vw - var(--B)/2 - 22px);top:calc(50dvh - var(--B)/2 + 16px)}
+  .m3d:not(.dual) #wrap1 .player{position:fixed;z-index:3;left:32px;width:250px;height:auto;padding:0;flex-wrap:wrap;gap:4px 12px;pointer-events:none}.m3d:not(.dual) #wrap1 #top{top:28px}.m3d:not(.dual) #wrap1 #bot{bottom:28px}
+  .m3d:not(.dual) #wrap1 .clock{flex:1 0 100%;height:auto;padding:0;text-align:left;font-size:46px;line-height:1.1;letter-spacing:-1px}
+  .m3d:not(.dual) .side{position:fixed;z-index:3;right:32px;top:28px;bottom:28px;width:290px;height:auto;max-height:none}
+  .m3d:not(.dual) .bwrap>.overlay{position:fixed;inset:0}.m3d:not(.dual) #over{pointer-events:none}.m3d #over .modal{pointer-events:auto}
+  .m3d:not(.dual) #evalBar{position:fixed;left:300px;top:28%;height:44%;width:4px}
+  .m3d.dual .side{padding:0 4px}.m3d:not(.dual) .tpill.opp{display:none}
+  .m3d:not(.dual) :is(.side,.side .pane,#moves,.status,.shead,.tabs,.nav,.acts){pointer-events:none}.m3d:not(.dual) .side :is(button,input,textarea,select,a,.mrow,summary,.rvcard,#review,#pzBox,#chatBox,#roomInfo){pointer-events:auto} /* the gaps belong to the scene behind */
+}
+@media(min-width:1200px) and (min-height:640px){.m3d:not(.dual) #scopeBox{display:block;position:fixed;left:32px;top:50%;width:200px;transform:translateY(-50%);pointer-events:none}#scope{display:block;width:200px;height:200px}#scopeTxt{color:var(--mute);font-size:12px;margin-top:8px;max-width:200px}#scopeTxt b{color:var(--green);font-weight:600}}
+@media(max-width:920px){.m3d .side{padding:0 2px}.m3d .shead{display:none}.m3d .side>.status{padding:6px 0}.m3d .nav,.m3d .acts{padding:6px 0;border:0}.m3d .acts{grid-template-columns:repeat(auto-fit,minmax(50px,1fr))}.m3d .acts button{font-size:10px}.m3d .clock{font-size:26px}}
+/* main page */
+#home3d{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.m3d #lobby{background:#040607ec;box-shadow:none;border-radius:0;transition:transform .25s ease-out}.m3d .logo span{background:none;box-shadow:none}.m3d .logo img{width:56px}.m3d .logo h1{font-weight:600}.m3d #cols img{scale:1.5}.m3d .empty{border-style:solid}
+.m3d #vs .tc{white-space:nowrap;padding-left:4px;padding-right:4px}.m3d #vs .tc b{font-size:13px}.m3d .lcols .lbl,.m3d .lcols .rhead{font-weight:500;font-size:13px;color:var(--mute)}.m3d .pzbtns button{font-size:13px}
+@media(min-width:1200px){html.m3d:not(.dual) body:has(#lobby:not([style*="none"])){justify-content:flex-end;padding-right:3vw}.m3d #lobby{background:linear-gradient(90deg,#04060700,#040607e0 14%)}.m3d #lobby.wide{width:min(740px,100%);padding-left:72px}}
 </style></head><body>
+<button class="sw2" id="viewSw" role="switch" aria-checked="false" aria-label="3D view" onclick="set3d(!mode3d,true)"><span>2D</span><i></i><span>3D</span></button><button id="viewRst" onclick="$$sig().forEach(v=>v.straighten())">Reset view</button>
 <div id="lobby">
   <div class="logo"><span><img src="pieces/wN.svg" alt=""></span><div><h1>Chess Analysis</h1><p>See where your game was won and lost.</p></div></div>
   <button class="gear fsb" id="fsLobby" onclick="goFull()"></button><button class="gear" onclick="openSettings()" title="Settings">&#9881;</button>
@@ -400,6 +458,7 @@ html:not(.canfs) .fsb{display:none!important}.canfs .fsb{display:grid;place-item
     <div class="rhead">Live on your network</div>
     <div id="rooms"></div><p class="an" style="color:var(--mute);font-size:12px">Engine: <a style="color:inherit" href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a>, <a style="color:inherit" href="engine/COPYING.txt">GPLv3</a></p>
     </section></div>
+    <div id="demo"><label class="tog"><span>Demo<small>Watch a famous game play itself</small></span><input type="checkbox" role="switch" id="demoOn" aria-controls="demos" onchange="demoShow(this.checked)"></label><div id="demos" hidden></div></div>
   </div>
 </div>
 <div id="game">
@@ -422,6 +481,7 @@ html:not(.canfs) .fsb{display:none!important}.canfs .fsb{display:grid;place-item
     <div class="overlay pset" id="set1"></div>
   </div>
   <div class="wrap" id="wrap2"><div class="bwrap"><div id="board2"></div><svg id="lmArrow2" viewBox="0 0 8 8"></svg><svg id="rvArrows2" viewBox="0 0 8 8"></svg><div id="rvBadge2"></div><div id="evalBar2"><i></i></div><div class="past" id="pastTag2" onclick="goOwn(2,1e9)"></div><div class="overlay own" id="res2"></div><div class="overlay own apr" id="apr2"></div><div class="note" id="note2" role="status"></div></div><div class="player" id="bot2"></div><div class="ctl" id="ctl2"></div><div class="rvown" id="rv2"></div><div class="overlay pset" id="set2"></div></div>
+  <div id="scopeBox" aria-hidden="true"><canvas id="scope"></canvas><div id="scopeTxt">Each move draws its own sound</div></div>
   <div id="menuBg" onclick="closeMenu()"></div>
   <div class="side">
     <div class="shead"><b><span id="gameLbl">&#9823; Live game</span><span class="watch" id="watchers"></span></b><div class="code"><button id="roomCode" class="qrb" onclick="openQr()" title="Show a bigger code to scan" aria-label="Show a bigger code to scan"><img id="qrImg" alt="" onload="this.parentNode.classList.add('hasqr')" onerror="this.parentNode.classList.remove('hasqr')"><span id="qrTxt"></span></button><button id="menuX" onclick="closeMenu()">Close</button></div></div>
@@ -432,7 +492,7 @@ html:not(.canfs) .fsb{display:none!important}.canfs .fsb{display:grid;place-item
     <div class="pane" id="p-room"><div id="roomInfo"></div></div>
     <div class="pane" id="p-review"><div id="review"></div></div>
     <div class="pane" id="p-puzzles"><div id="pzBox" class="rvbox"></div></div>
-    <div class="nav"><button id="navFirst" onclick="goPly(0)" title="First move (↑ / Home)">&laquo;</button><button id="navPrev" onclick="goPly(cur()-1)" title="Previous move (←)">&lsaquo;</button><button id="navNext" onclick="goPly(cur()+1)" title="Next move (→)">&rsaquo;</button><button id="navLast" onclick="goPly(1e9)" title="Latest move (↓ / End)">&raquo;</button></div>
+    <div class="nav"><button id="navFirst" onclick="goPly(0)" title="First move (↑ / Home)">&laquo;</button><button id="navPrev" onclick="goPly(cur()-1)" title="Previous move (←)">&lsaquo;</button><button id="navPlay" style="display:none" onclick="demoToggle()"></button><button id="navNext" onclick="goPly(cur()+1)" title="Next move (→)">&rsaquo;</button><button id="navLast" onclick="goPly(1e9)" title="Latest move (↓ / End)">&raquo;</button></div>
     <div id="drawBox"><span id="drawMsg"></span><div id="drawAns"><button class="btn-g" style="font-size:14px;padding:8px" onclick="S.over?rematch():draw('accept')">Accept</button><button class="btn-s" onclick="S.over?rematch('decline'):draw('decline')">Decline</button></div></div>
     <div id="leaveBoth"><button class="btn-s" onclick="leaveRoom()">Leave game</button></div>
     <div class="acts">
@@ -447,7 +507,7 @@ html:not(.canfs) .fsb{display:none!important}.canfs .fsb{display:grid;place-item
   </div>
 </div>
 <div class="overlay" id="settings" onclick="if(event.target===this)closeSettings()"><div class="modal set"><div class="mh"><h2>Settings</h2><p>Saved on this device only</p></div><div class="mb">
-  <div class="lbl">BOARD THEME</div><div class="themes" id="themes"></div>
+  <div class="lbl">BOARD THEME</div><div class="themes" id="themes"></div><p class="n3d">The 3D board has its own colours. Switch to 2D to use a theme.</p>
   <div id="toggles"></div>
   <button class="btn-s fsrow" id="fsRow" onclick="goFull()"></button></div>
   <div class="setft"><button class="btn-g" onclick="closeSettings()">Done</button></div></div></div>
@@ -478,12 +538,13 @@ const THEMES={green:['Green','#ebecd0','#739552','#f5f682','#b9ca43'],brown:['Br
 const TOGGLES=[['coords','Show coordinates'],['legal','Show legal moves'],['arrow','Show last move arrow'],['premove','Premoves','Queue a move while your opponent is thinking'],['autoQueen','Always promote to queen'],['sound','Sounds'],['anim','Piece animation']];
 const PREF_KEYS=['lanChessPrefs','lanChessPrefs2']; // this device's owner; player 2 in a same-screen game
 const [prefs,prefs2]=PREF_KEYS.map(k=>Object.assign({theme:'green',coords:true,legal:true,arrow:true,premove:true,autoQueen:false,sound:true,anim:true},(()=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return{}}})()));
+for(const p of [prefs,prefs2])if(!THEMES[p.theme])p.theme='green';
 const prefsOf=c=>dual()&&c!==S.you?prefs2:prefs; // the settings of the player with that colour
 const seatPrefs=n=>n?prefsOf(n===1?'w':'b'):prefs; // 1: left board (White), 2: right board (Black), 0: this device's owner
 function lookPrefs(n){const p=seatPrefs(n);return n&&tabletop()?Object.assign({},p,Object.fromEntries(SHARED.map(k=>[k,prefs[k]]))):p} // as shown
 function applyPrefs(){[1,2].forEach(n=>{const p=lookPrefs(n),t=THEMES[p.theme]||THEMES.green,w=$('wrap'+n);
   ['--light','--dark','--hl-l','--hl-d'].forEach((v,j)=>{w.style.setProperty(v,t[j+1]);if(n===1)document.documentElement.style.setProperty(v,(THEMES[prefs.theme]||THEMES.green)[j+1])});
-  w.classList.toggle('nocoords',!p.coords);w.classList.toggle('nolegal',!p.legal&&!tabletop())})}
+  w.classList.toggle('nocoords',!p.coords);w.classList.toggle('nolegal',!p.legal&&!tabletop())});sigSync()}
 function setPref(k,v,n=0){const p=tabletop()&&SHARED.includes(k)?prefs:seatPrefs(n);p[k]=v;localStorage.setItem(PREF_KEYS[p===prefs2?1:0],JSON.stringify(p));applyPrefs();
   if(k==='premove'&&!v){premove=null;if(dual()&&n===(waiting()==='w'?1:2))W={}}
   renderSettings(n);if(S&&S.fen)render()}
@@ -492,7 +553,7 @@ function togglesHtml(p,n){return TOGGLES.map(([k,l,d])=>'<label class="tog"><spa
 function renderSettings(n=0){ // 0: the whole page; 1 or 2: one player's panel, over their own board
   if(!n){$('themes').innerHTML=themesHtml(prefs,0);$('toggles').innerHTML=togglesHtml(prefs,0);return}
   const p=lookPrefs(n),c=n===1?'w':'b',e=$('set'+n),m=e.querySelector('.mb'),top=m?m.scrollTop:0;
-  e.innerHTML='<div class="modal set"><div class="mh"><h2>'+esc(nameOf(c))+'\'s settings</h2><p>'+(tabletop()?'Theme, coordinates, arrow and animation are shared':'Only changes this board')+'</p></div><div class="mb"><div class="lbl">BOARD THEME</div><div class="themes">'+themesHtml(p,n)+'</div><div>'+togglesHtml(p,n)+'</div></div><div class="setft"><button class="btn-g" onclick="closeSettings('+n+')">Done</button></div></div>';
+  e.innerHTML='<div class="modal set"><div class="mh"><h2>'+esc(nameOf(c))+'\'s settings</h2><p>'+(tabletop()?'Theme, coordinates, arrow and animation are shared':'Only changes this board')+'</p></div><div class="mb"><div class="lbl">BOARD THEME</div><div class="themes">'+themesHtml(p,n)+'</div><p class="n3d">The 3D board has its own colours. Switch to 2D to use a theme.</p><div>'+togglesHtml(p,n)+'</div></div><div class="setft"><button class="btn-g" onclick="closeSettings('+n+')">Done</button></div></div>';
   e.querySelector('.mb').scrollTop=top}
 function openSettings(n=0){const e=$(n?'set'+n:'settings');if(n&&e.style.display==='flex')return closeSettings(n);if(n&&tabletop()){closeSettings(3-n);$('wrap'+n).style.zIndex=2}renderSettings(n);e.style.display='flex'}
 function closeSettings(n=0){if(n)$('wrap'+n).style.zIndex='';$(n?'set'+n:'settings').style.display='none'}
@@ -589,6 +650,7 @@ function sound(san,over,by){if(!AC)return;
     if(r==='loss')return[392,330,262].forEach((f,i)=>tone(f,.55,.09,i*.28,'sine')); // slow, falling
     return[523,659].forEach((f,i)=>tone(f,.4,.1,i*.18,'sine'))}
   if(dual()&&!prefsOf(by||(cur()%2?'w':'b')).sound)return; // each player's setting covers their own moves
+  if(sigSound(san,by))return;
   if(/[+#]/.test(san)){tone(880,.12,.15);tone(660,.15,.12,.08);return}
   if(san.includes('x')){tone(260,.09,.3,0,'square');tone(180,.12,.2,.03);return}
   tone(420,.07,.25,0,'square');tone(300,.06,.1,.02)}
@@ -677,7 +739,7 @@ addEventListener('keydown',e=>{
   e.preventDefault()});
 const overKey=()=>S&&S.status+'|'+(S.moves||[]).length+'|'+S.rematchOffer;
 function render(){
-  if(!S||!S.fen)return;
+  if(!S||!S.fen)return;demoSync();
   if(S.local&&!me.spec){ // both players use this page: "me" is whoever is to move; afterwards, whoever is being reviewed
     const turned=!S.over&&me.color!==S.turn,fresh=lastKey!==null&&(S.moves||[]).length<lastKey;
     me.color=S.over?S.you:S.turn;
@@ -790,7 +852,7 @@ function renderRoom(){
   const P=S.players||{},on=S.online||{},my=me.spec?null:S.local?S.you:me.color,host=!!my&&S.host===my;
   $('roomInfo').innerHTML='<div class="rbox"><h4>'+(S.cpu||S.local?'BRING AN AUDIENCE':'INVITE YOUR OPPONENT')+'</h4><div class="rline"><button class="qrb hasqr" onclick="openQr()" aria-label="Show a bigger code to scan"><img alt="" src="'+esc(qrUrl())+'" onerror="this.parentNode.remove()"></button><code>'+esc(inviteUrl())+'</code><button class="btn-g" style="width:auto;font-size:12px;padding:6px 10px;box-shadow:0 3px 0 var(--green-d)" onclick="copy(inviteUrl(),\'Invite link copied\')">Copy link</button></div>'+
     '</div>'+
-    '<div class="rbox"><h4>PLAYERS</h4>'+[['w','white','White'],['b','black','Black']].map(([c,k,l])=>'<div class="prow">'+l+': '+(P[k]?esc(P[k])+(c===my&&!S.local?' (you)':''):'—')+
+    '<div class="rbox"><h4>PLAYERS</h4>'+[['w','white','White'],['b','black','Black']].map(([c,k,l])=>'<div class="prow">'+l+': '+(P[k]?esc(P[k])+(c===my&&!S.local&&!S.demo?' (you)':''):'—')+
       '<span>'+(P[k]?(on[c]?'● online':'○ offline'):'open seat')+'</span></div>').join('')+'</div>'+
     (S.local?'':'<div class="rbox" style="color:var(--mute)">Your seat is saved to this device. Close the page, come back, and pick up right where you left off.</div>')+
     '<div class="rbox"><h4>GAME</h4><div class="prow">Time control<span>'+tcLabel(S.tc&&S.tc.key)+'</span></div><div class="prow">Spectators<span>'+(on.watchers||0)+' watching</span></div>'+
@@ -853,7 +915,7 @@ function renderPlayers(){
     const on=(S.online||{})[c],up=!S.over&&!PZ&&P.white&&P.black&&S.turn===c,mine=S.local&&!me.spec||c===my&&!me.spec;
     $(id).classList.toggle('turn',!!up);
     $(id).innerHTML='<div class="ava '+c+'"><img alt="" src="'+img(c,'k')+'"></div><div class="pinfo"><div class="pname">'+(name?esc(name)+'<i class="dotOn'+(on?'':' off')+'" title="'+(on?'online':'offline')+'"></i>':'<span style="color:var(--mute)">Waiting for player…</span>')+
-      (c===my&&!me.spec&&!S.local?'<em>(you)</em>':'')+(up?'<span class="tpill'+(mine?'':' opp')+'">'+(mine?'Your turn':me.spec?'To move':'Thinking…')+'</span>':'')+'</div><div class="caps">'+caps+(diff>0?'<span>+'+diff+'</span>':'')+'</div></div><div class="clock" id="clk'+c+'"></div>';
+      (c===my&&!me.spec&&!S.local&&!S.demo?'<em>(you)</em>':'')+(up?'<span class="tpill'+(mine?'':' opp')+'">'+(mine?'Your turn':me.spec?'To move':'Thinking…')+'</span>':'')+'</div><div class="caps">'+caps+(diff>0?'<span>+'+diff+'</span>':'')+'</div></div><div class="clock" id="clk'+c+'"></div>';
   };
   bar('top',flipped?'w':'b');bar('bot',flipped?'b':'w');
   if(dual()){$('top').innerHTML='';bar('bot2',flipped?'w':'b')}else $('bot2').innerHTML='';renderClocks();
@@ -984,10 +1046,10 @@ async function closeRoom(){if(!S||!await ask('Close this game?','It ends for eve
 function sendChat(){const t=$('chatIn').value.trim();if(!t||!S)return;$('chatIn').value='';setTimeout(()=>{const c=$('chatBox');c.scrollTop=c.scrollHeight},150);post('/api/chat',{code:S.code,token:me?me.token:'',name:localStorage.getItem('lanChessName')||'',text:t})}
 setInterval(()=>{if($('game').style.display!=='flex')refreshRooms()},3000);
 $('name').value=localStorage.getItem('lanChessName')||'';
-applyPrefs();renderTcs();renderCols();renderVs();anLobby();
+applyPrefs();renderTcs();renderCols();renderVs();anLobby();set3d(mode3d);
 if(inviteCode){['vsLbl','vs','where','vsHint','lvLbl','levels'].forEach(i=>$(i).style.display='none');$('tcs').style.display=$('tcLbl').style.display=$('cols').style.display=$('colLbl').style.display='none';$('invite').style.display='block';$('invCode').textContent=inviteCode;$('mainBtn').textContent='Join game';
   $('mainBtn').insertAdjacentHTML('afterend','<button class="btn-s" onclick="history.replaceState(null,\'\',\'/\');location.reload()">Create my own game instead</button>')}
 {const n=localStorage.getItem('lanChessName');if(ONLY)showStep(true);else if(n){$('hiName').textContent=n;showStep(true)}else showStep(false)} // name first, then everything else
 for(const n of ['gesturestart','gesturechange'])document.addEventListener(n,e=>{if(matchMedia('(pointer:coarse)').matches)e.preventDefault()},{passive:false}); // iPhones ignore the page's no-zoom setting
-if(ONLY)anSent?anShared():anOpen();else{refreshRooms();start().catch(()=>{}).then(anShared)}
+if(ONLY){if(anSent)anShared();else if(!mode3d)anOpen()}else{refreshRooms();start().catch(()=>{}).then(anShared)}
 </script></body></html>

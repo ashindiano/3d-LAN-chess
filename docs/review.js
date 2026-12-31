@@ -271,13 +271,13 @@ function rvRender() {
   rvBoard(curTab === 'review' && R && R.status === 'done');
   if (curTab !== 'review') return;
   if (!R) box.innerHTML = '<div class="rvcard">Review your moves with the chess engine. It runs on this device.<button class="btn-g" style="margin-top:8px" onclick="rvStart()">Start review</button></div>';
-  else if (R.status === 'error') box.innerHTML = '<div class="rvcard">The analysis engine could not start in this browser.<button class="btn-s" style="margin-top:8px" onclick="rvStart(true)">Try again</button></div>';
+  else if (R.status === 'error') box.innerHTML = demoCard() + '<div class="rvcard">The analysis engine could not start in this browser.<button class="btn-s" style="margin-top:8px" onclick="rvStart(true)">Try again</button></div>';
   else if (R.status === 'run') {
     const pc = Math.round(R.done / R.fens.length * 100);
-    box.innerHTML = '<div class="rvcard"><div class="rvhead"><span>Analysing your moves…</span><span class="ev">' + pc + '%</span></div><div class="rvprog"><i style="width:' + pc + '%"></i></div>' +
+    box.innerHTML = demoCard() + '<div class="rvcard"><div class="rvhead"><span>' + demoText('Analysing your moves…') + '</span><span class="ev">' + pc + '%</span></div><div class="rvprog"><i style="width:' + pc + '%"></i></div>' +
       '<div class="rvwhy" style="color:var(--mute)">Checking ' + R.fens.length + ' positions on this device.</div></div>';
   } else {
-    box.innerHTML = rvBody(R, p, RV_ONE);
+    box.innerHTML = demoCard() + demoText(rvBody(R, p, RV_ONE));
     box.scrollTop = st;
   }
 }

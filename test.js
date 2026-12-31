@@ -279,6 +279,7 @@ const ok = (name, cond) => { console.log((cond ? 'PASS' : 'FAIL') + ' — ' + na
     ok('local: both settings panels open at once, named', /Bea/.test($('set1').textContent) && /Tester/.test($('set2').textContent) && $('set1').style.display === 'flex' && $('set2').style.display === 'flex');
     [...$('set2').querySelectorAll('.th')].find(x => /Blue/.test(x.textContent)).click();
     ok('local: theme changes one board only', w.eval("prefs.theme==='blue'&&prefs2.theme==='green'") && $('wrap2').style.getPropertyValue('--dark') === '#8ca2ad' && $('wrap1').style.getPropertyValue('--dark') === '#739552');
+    w.set3d(true, true); ok('3D view: stays 2D, and says so, where the browser cannot draw it', !w.document.documentElement.classList.contains('m3d') && $('viewSw').getAttribute('aria-checked') === 'false' && /3D/.test($('toast').textContent) && $('board2').querySelectorAll('.piece').length === 32);
     w.setPref('coords', false, 2); ok('local: coordinates hidden on one board only', $('wrap2').classList.contains('nocoords') && !$('wrap1').classList.contains('nocoords'));
     w.closeSettings(1); w.closeSettings(2);
     const wb = own2 ? 'board' : 'board2', bb = own2 ? 'board2' : 'board', tap = async (bd, q) => { on(bd, q).click(); await sleep(20); };
@@ -373,7 +374,14 @@ const ok = (name, cond) => { console.log((cond ? 'PASS' : 'FAIL') + ' — ' + na
     w.goPly(1); ok('analyse: the moves can be stepped through', !!w.document.querySelector('[data-sq=e4] .piece'));
     await w.leaveRoom(); ok('analyse: leaving returns to the main screen and keeps a saved seat', $('lobby').style.display === '' && !w.document.body.classList.contains('ana') && w.localStorage.getItem('lanChess') === seat);
     await go(PGN.replace('Tester99', 'Other')); ok('analyse: asks for the side when it is not clear', $('anSide').style.display === '' && /Someone/.test($('anSidew').textContent));
-    $('anSidew').click(); ok('analyse: the chosen side is reviewed', w.eval('me.color') === 'w' && !w.eval('flipped')); await w.leaveRoom(); fake.close();
+    $('anSidew').click(); ok('analyse: the chosen side is reviewed', w.eval('me.color') === 'w' && !w.eval('flipped') && $('navPlay').style.display === 'none'); await w.leaveRoom(); fake.close();
+    ok('demo: every famous game is legal and ends as it says', w.eval("DEMOS.every(d=>{const g=anParse(d.moves);if(g.error)return false;const b=new Chess();g.moves.forEach(m=>b.move(m));return d.notes.every(n=>n[0]<=g.moves.length)&&(!/Checkmate/.test(d.notes[d.notes.length-1][1])||b.in_checkmate())})"));
+    { const hid = $('demos').hidden; $('demoOn').click(); const n = $('demos').children.length; ok('demo: the switch on the main screen shows the games', hid && !$('demos').hidden && n === 6); $('demos').children[3].click(); const start = w.eval('cur()'), t = /13 years old/.test($('review').textContent) && w.eval('me.color') === 'b' && w.eval('S.demo.name') === $('demos').children[3].firstChild.textContent;
+      await sleep(5200); ok('demo: a famous game opens and plays itself', n === 6 && start === 0 && t && w.eval('cur()') >= 1 && $('navPlay').title === 'Pause');
+      ok('demo: the review names the players instead of saying "you"', /Analysing Fischer.s moves/.test(w.eval("demoText('Analysing your moves…')")) && w.eval("demoText('Your opponent wins your rook')").startsWith('Byrne wins Fischer') && !/\byour?\b/i.test($('review').textContent) && ![...w.document.querySelectorAll('.player')].some(e => /\(you\)/.test(e.textContent)));
+      w.goPly(34); ok('demo: stepping through it yourself pauses it, and shows the note', $('navPlay').title === 'Play' && /leaves his queen/.test($('review').textContent));
+      $('navPlay').click(); const on = $('navPlay').title === 'Pause'; $('navPlay').click(); ok('demo: play and pause', on && $('navPlay').title === 'Play' && w.eval('cur()') === 34);
+      $('navPlay').click(); await w.leaveRoom(); await sleep(100); ok('demo: leaving it returns to the main screen', $('lobby').style.display === '' && !w.document.body.classList.contains('ana')); }
     { const d2 = load(B + '/?analyse=' + encodeURIComponent('Check out this game: https://www.chess.com/game/live/' + id)); await sleep(1200); const q = i => d2.window.document.getElementById(i);
       ok('analyse: a shared link opens the window, filled in', q('analyse').style.display === 'flex' && q('anText').value === 'https://www.chess.com/game/live/' + id && q('anUserRow').style.display === '' && d2.window.location.search === ''); d2.window.close();
       const d3 = load(B + '/?analyse=' + encodeURIComponent('1. e4 e5 2. Nf3')); await sleep(1200); ok('analyse: a shared PGN goes straight to the side question', d3.window.document.getElementById('anSide').style.display === ''); d3.window.close(); }

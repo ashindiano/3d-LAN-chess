@@ -59,13 +59,50 @@ async function anFind(id, user, say, live) { // newest month first; null if this
 
 /* ---------- the window on the main screen ---------- */
 function anLobby() { $('anBtn').innerHTML = '<b><svg class="ico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>Analyse a game</b><span>Paste a chess.com link or PGN</span>'; }
-function anHow(os) { // the copying steps for one kind of phone
-  for (const e of $('anHow').querySelectorAll('[data-os]')) { const on = e.dataset.os === os; if (e.tagName === 'OL') e.style.display = on ? '' : 'none'; else { e.classList.toggle('on', on); e.setAttribute('aria-pressed', on); } }
+// Where to tap in chess.com, as small pictures: [what is lit up, name of the button, where it is]. The first way is the one shown.
+const AN_HOW = {
+  ios: { link: [['bar', 'Options', 'bottom bar'], ['menu', 'Share Game', 'in the menu'], ['copy', 'Copy link', 'then come back']],
+    PGN: [['top', 'Analysis', 'top right'], ['bar', 'Options', 'bottom bar'], ['menu', 'Share', 'in the menu'], ['copy', 'Copy', 'then come back']] },
+  android: { PGN: [['left', 'More', 'bottom left'], ['menu', 'Export PGN', 'in the menu'], ['copy', 'Copy', 'then come back']],
+    link: [['left', 'More', 'bottom left'], ['menu', 'Share Game', 'in the menu'], ['copy', 'Copy link', 'then come back']] },
+  web: { link: [['share', 'Share', 'below the moves'], ['link', 'Copy link', 'then come back']] }
+};
+function anPic(k) {
+  const web = k === 'share' || k === 'link', box = (x, y, w, h, r, c) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" fill="' + c + '"/>';
+  const G = '#81b64c', D = '#3c3a37', M = '#5a5753', X = web ? 7 : 5, Y = web ? 16 : 17, q = web ? 6 : 6.25; let b = '';
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) b += (r + c) % 2 ? box(X + c * q, Y + r * q, q, q, 0, '#739552') : '';
+  b = box(X, Y, 8 * q, 8 * q, 0, '#ebecd0') + b;
+  const dim = web ? '' : '<path d="M1 7a6 6 0 0 1 6-6h46a6 6 0 0 1 6 6v88H1z" fill="#000" opacity=".5"/>';
+  const tap = (x, y) => '<circle cx="' + x + '" cy="' + y + '" r="7" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="' + x + '" cy="' + y + '" r="2.6" fill="#fff"/>';
+  const hot = {
+    top: () => box(41, 3, 14, 13, 4, G) + '<g fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="47" cy="8.6" r="3"/><path d="M49.4 11l2.4 2.4"/></g>',
+    bar: () => box(4, 84, 52, 14, 4, G) + tap(30, 91),
+    left: () => box(22, 87, 14, 8, 3, D) + box(40, 87, 14, 8, 3, D) + box(4, 84, 15, 14, 4, G) + tap(11.5, 91),
+    menu: () => dim + box(3, 52, 54, 48, 5, '#262522') + box(8, 58, 34, 5, 2, M) + box(6, 68, 48, 14, 4, G) + box(8, 88, 28, 5, 2, M) + tap(44, 75),
+    copy: () => dim + box(3, 46, 54, 54, 5, '#262522') + box(8, 52, 44, 5, 2, M) + box(8, 61, 36, 5, 2, M) + box(8, 76, 44, 16, 5, G) + tap(30, 84),
+    share: () => [18, 25, 32, 39].map(y => box(62, y, 32, 3, 1.5, M)).join('') + box(62, 52, 32, 12, 4, G) + tap(78, 58),
+    link: () => box(18, 20, 64, 46, 5, '#262522') + box(24, 27, 36, 5, 2, M) + box(24, 38, 52, 7, 2, D) + box(24, 50, 52, 12, 4, G) + tap(50, 56)
+  }[k]();
+  return web ? '<svg viewBox="0 0 100 76" aria-hidden="true">' + box(1, 1, 98, 74, 6, '#1f1e1b') + box(1, 1, 98, 10, 5, D) + b + hot + '</svg>'
+    : '<svg viewBox="0 0 60 104" aria-hidden="true">' + box(1, 1, 58, 102, 8, '#1f1e1b') + b + hot + '<rect x="1" y="1" width="58" height="102" rx="8" fill="none" stroke="#6b6864" stroke-width="2"/></svg>';
+}
+function anHow(os, way) {
+  const ways = Object.keys(AN_HOW[os]), w = way || ways[0], other = ways.find(x => x !== w);
+  for (const e of $('anHow').querySelectorAll('[data-os]')) { const on = e.dataset.os === os; e.classList.toggle('on', on); e.setAttribute('aria-pressed', on); }
+  $('anSteps').innerHTML = AN_HOW[os][w].map(([k, name, where], i) => '<li>' + anPic(k) + '<b>' + (i + 1) + '. ' + name + '</b>' + where + '</li>').join('');
+  const b = $('anWay'); b.style.display = other ? '' : 'none'; b.textContent = other === 'PGN' ? 'Copy the PGN instead (no username needed)' : 'Copy the link instead'; b.onclick = () => anHow(os, other);
+}
+const anCanPaste = () => !!(window.isSecureContext && navigator.clipboard && navigator.clipboard.readText); // needs https, so not on a plain home network address
+async function anPaste() { // one tap: paste, and start if nothing else is needed
+  let t; try { t = (await navigator.clipboard.readText()).trim(); } catch { $('anText').focus(); return anSay('Your browser didn\'t allow that. Touch and hold the box, then tap Paste.', true); }
+  if (!t) return anSay('Nothing copied yet. Copy a game link or PGN first.', true);
+  $('anText').value = anClean(t); anEdit();
+  if (anLink(t) && !$('anUser').value.trim()) $('anUser').focus(); else anRun();
 }
 function anOpen() {
-  anHow(/Android/i.test(navigator.userAgent) ? 'android' : 'ios');
+  anHow(/Android/i.test(navigator.userAgent) ? 'android' : appleTouch() ? 'ios' : 'web');
   anGame = null; $('anText').value = ''; $('anUser').value = localStorage.getItem(AN_USER) || ''; anShow(); anSay('');
-  $('analyse').style.display = 'flex'; $('anText').focus();
+  $('analyse').style.display = 'flex'; if (!anCanPaste() || matchMedia('(pointer:fine)').matches) $('anText').focus(); // on a phone the keyboard would cover the steps
 }
 const anSent = new URLSearchParams(location.search).get('analyse'); // /?analyse=<link>: how a phone's share menu (an Apple Shortcut) hands a game over
 function anShared() { // once we know whether a game is being resumed
@@ -78,6 +115,8 @@ function anClose() { anSeq++; $('analyse').style.display = 'none'; }
 function anSay(t, bad) { const e = $('anMsg'); e.textContent = t; e.style.color = bad ? '' : 'var(--mute)'; }
 function anShow() { // the username is only needed for a link; the side is only asked when it isn't clear
   $('anUserRow').style.display = anLink($('anText').value) ? '' : 'none';
+  const empty = !$('anText').value.trim(), paste = empty && anCanPaste(); // an empty box offers Paste and the steps, a filled one offers Analyse
+  $('anPaste').style.display = paste ? '' : 'none'; $('anGo').style.display = paste ? 'none' : ''; $('anHow').style.display = empty ? '' : 'none'; $('anText').classList.toggle('mt', paste);
   $('anForm').style.display = anGame ? 'none' : ''; $('anSide').style.display = anGame ? '' : 'none';
   if (anGame) for (const [c, k] of [['w', 'White'], ['b', 'Black']]) $('anSide' + c).textContent = k + (anGame.tags[k] ? ': ' + anGame.tags[k] : '');
 }

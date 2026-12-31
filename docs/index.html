@@ -228,6 +228,10 @@ body.solo .tabs button:not([data-t=puzzles]){display:none}
 body.ana .clock,body.ana .code,body.ana #rematchBtn,body.ana .dotOn,body.ana .tabs :is([data-t=chat],[data-t=room]){display:none!important}
 #analyse{position:fixed;z-index:60;border-radius:0}#analyse .set{width:min(440px,94vw)}#analyse .mb{gap:10px;padding-bottom:14px}#analyse .stack{gap:10px}#analyse .lbl{margin:0 0 6px}
 #anText{font:inherit;font-size:16px;display:block;width:100%;height:120px;resize:vertical;padding:12px 14px;border:1px solid #4a4845;border-radius:6px;background:#1f1e1b;color:#fff;outline:0}#anText:focus{border-color:var(--green)}
+#anHow{background:var(--panel2);border-radius:6px;font-size:14px;line-height:1.45}#anHow summary{padding:11px 14px;cursor:pointer;font-weight:700}#anHow>div{padding:0 14px 12px}
+#anHow .cols{display:flex;gap:8px;margin-bottom:10px}#anHow .cols button{flex:1;min-width:0;padding:8px;font-size:14px}#anHow .cols .on{box-shadow:inset 0 0 0 2px var(--green)}
+@media(max-height:620px){#anText{height:76px}}
+#anHow ol{margin:0;padding-left:20px}#anHow li{margin-bottom:6px}#anHow b{color:#fff}#anHow small{color:var(--mute);font-size:12px}
 #anSide .cols{display:flex;gap:8px}#anSide .cols button{flex:1;min-width:0;overflow-wrap:anywhere}
 .rvtog{background:none;padding:2px 0;text-align:left;font-size:11px;color:var(--mute);font-weight:700;letter-spacing:1px;text-transform:uppercase;border-radius:0}.rvtog:hover{color:#fff}
 .rvsub{font-size:11px;color:var(--mute);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-top:2px}
@@ -451,6 +455,11 @@ html:not(.canfs) .fsb{display:none!important}.canfs .fsb{display:grid;place-item
     <textarea id="anText" aria-label="Game link or PGN" spellcheck="false" placeholder="Paste a chess.com game link, or a PGN from any site" oninput="anEdit(event)"></textarea>
     <div id="anUserRow"><div class="lbl">Your chess.com username</div><input id="anUser" aria-label="Your chess.com username" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" oninput="anEdit()" onkeydown="if(event.key==='Enter'&&!$('anGo').disabled)anRun()"></div>
     <button class="btn-g" id="anGo" onclick="anRun()">Analyse</button>
+    <details id="anHow"><summary>How to copy from the chess.com app</summary><div>
+      <div class="cols"><button type="button" class="btn-s" data-os="ios" onclick="anHow('ios')">iPhone / iPad</button><button type="button" class="btn-s" data-os="android" onclick="anHow('android')">Android</button></div>
+      <ol data-os="ios"><li>Open your finished game in the app.</li><li><b>Link (easiest):</b> tap <b>Options</b> at the bottom, then <b>Share Game</b>, and copy the link.</li><li><b>Or PGN:</b> tap the magnifying glass at the top right, then <b>Options</b>, <b>Share</b>, and the <b>PGN</b> tab.</li><li>Come back here, tap and hold the box above, and tap <b>Paste</b>.</li></ol>
+      <ol data-os="android"><li>Open your finished game in the app.</li><li><b>Link (easiest):</b> tap <b>More</b> at the bottom left, then <b>Share Game</b>, and copy the link.</li><li><b>Or PGN:</b> tap <b>More</b>, then <b>Export PGN</b>, then <b>Copy</b>.</li><li>Come back here, touch and hold the box above, and tap <b>Paste</b>.</li></ol>
+      <small>Names can differ a little between app versions. A link also needs your chess.com username; a PGN doesn't.</small></div></details>
   </div>
   <div id="anSide"><div class="lbl">Which side did you play?</div><div class="cols"><button class="btn-s" id="anSidew" onclick="anEnter(anGame,'w')"></button><button class="btn-s" id="anSideb" onclick="anEnter(anGame,'b')"></button></div></div>
   <div id="anMsg" class="errtxt" role="status"></div></div>

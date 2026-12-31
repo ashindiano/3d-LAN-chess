@@ -59,7 +59,11 @@ async function anFind(id, user, say, live) { // newest month first; null if this
 
 /* ---------- the window on the main screen ---------- */
 function anLobby() { $('anBtn').innerHTML = '<b><svg class="ico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>Analyse a game</b><span>Paste a chess.com link or PGN</span>'; }
+function anHow(os) { // the copying steps for one kind of phone
+  for (const e of $('anHow').querySelectorAll('[data-os]')) { const on = e.dataset.os === os; if (e.tagName === 'OL') e.style.display = on ? '' : 'none'; else { e.classList.toggle('on', on); e.setAttribute('aria-pressed', on); } }
+}
 function anOpen() {
+  anHow(/Android/i.test(navigator.userAgent) ? 'android' : 'ios');
   anGame = null; $('anText').value = ''; $('anUser').value = localStorage.getItem(AN_USER) || ''; anShow(); anSay('');
   $('analyse').style.display = 'flex'; $('anText').focus();
 }

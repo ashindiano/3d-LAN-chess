@@ -354,6 +354,8 @@ const ok = (name, cond) => { console.log((cond ? 'PASS' : 'FAIL') + ' — ' + na
       w.eval('PZQ=[]'); w.pzNext(); ok('daily: the set ends with a summary', /2 \/ 10/.test($('pzBox').textContent)); w.pzExit();
       w.opEnter(); ok('openings: the trainer still opens', /Playing White/.test($('pzBox').textContent)); w.pzExit(); }
     ok('analyse: its own button on the main screen', /Analyse a game/.test($('anBtn').textContent));
+    { w.anOpen(); const vis = () => [...$('anHow').querySelectorAll('ol')].filter(e => e.style.display !== 'none').map(e => e.dataset.os).join(); const a = vis(); w.anHow('android');
+      ok('analyse: copying steps for iPhone and Android', a === 'ios' && vis() === 'android' && /Export PGN/.test($('anHow').textContent)); w.anClose(); }
     ok('analyse: link formats', ['https://www.chess.com/game/live/' + id, 'https://www.chess.com/live/game/' + id + '?username=a', 'https://www.chess.com/analysis/game/live/' + id + '/review'].every(l => w.anLink(l) === id) && w.anLink('https://www.chess.com/game/live/' + uuid) === uuid && w.anLink('[Link "https://www.chess.com/game/live/' + id + '"]\n\n1. e4') === null);
     { const paste = t => { w.anOpen(); $('anText').value = t; $('anText').dispatchEvent(new w.InputEvent('input', { inputType: 'insertFromPaste' })); return $('anText').value; }, link = 'https://www.chess.com/game/live/' + id;
       ok('analyse: pasting keeps only the chess.com link', paste('Check out this #chess game: a vs b - ' + link + '.\nSent from my iPhone') === link && paste('(' + link + '?move=3) wow') === link + '?move=3' && paste('see www.chess.com/game/' + uuid + ' !') === 'www.chess.com/game/' + uuid && $('anUserRow').style.display === '');

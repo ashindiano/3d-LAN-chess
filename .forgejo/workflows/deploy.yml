@@ -1,0 +1,65 @@
+name: Deploy to NAS
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: docker
+    timeout-minutes: 15
+    container:
+      image: docker:cli
+      # Talk to the NAS's own Docker. The runner must allow this mount
+      # (container.valid_volumes in the runner's config.yml).
+      options: -v /var/run/docker.sock:/var/run/docker.sock
+    defaults:
+      run:
+        shell: sh   # docker:cli is Alpine: no bash
+
+    steps:
+      - name: Install dependencies
+        run: apk add --no-cache git nodejs
+
+      - uses: actions/checkout@v4
+
+      - name: Check Docker access
+        run: |
+          if [ ! -S /var/run/docker.sock ]; then
+            echo "::error::Docker socket not mounted. Add /var/run/docker.sock to container.valid_volumes in the runner's config.yml and restart the runner."
+            exit 1
+          fi
+          docker version
+          docker compose version
+
+      - name: Prepare data folder
+        # Create the NAS folder for saved games and let the app (user 1000) write to it
+        # Synology's Docker won't create missing bind-mount folders, so mount the existing parent
+        run: docker run --rm -v /volume1/docker:/host alpine:3 sh -c 'mkdir -p /host/chess/data && chown 1000:1000 /host/chess/data'
+
+      - name: Remove leftovers from interrupted deploys
+        # A failed recreate leaves the old container renamed to "<id>_lan-chess"
+        run: |
+          docker ps -a --format '{{.Names}}' | grep -E '^[0-9a-f]+_lan-chess$' | xargs -r docker rm -f
+          echo "cleanup done"
+
+      - name: Build and (re)start container
+        run: docker compose up -d --build --remove-orphans
+
+      - name: Health check
+        run: |
+          # The app uses host networking, so check from inside its own container.
+          for i in $(seq 1 15); do
+            if docker exec lan-chess wget -qO- http://127.0.0.1:8765/api/info >/dev/null 2>&1; then
+              echo "lan-chess is up"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::lan-chess did not start"
+          docker logs --tail 50 lan-chess
+          exit 1
+
+      - name: Prune old images
+        if: always()
+        run: docker image prune -f

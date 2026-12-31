@@ -1,0 +1,21 @@
+{
+  "name": "lan-chess",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server.js",
+    "build:pages": "node build-pages.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "GPL-3.0-only",
+  "type": "commonjs",
+  "dependencies": {
+    "chess.js": "^0.10.3",
+    "qrcode-terminal": "^0.12.0"
+  },
+  "devDependencies": {
+    "jsdom": "^29.1.1"
+  }
+}

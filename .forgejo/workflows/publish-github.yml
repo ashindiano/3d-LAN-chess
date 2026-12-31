@@ -1,0 +1,21 @@
+# Run by hand from the Actions tab. Copies the current files to GitHub, with the analyse page built into docs/ for GitHub Pages.
+name: Publish to GitHub
+on:
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: docker
+    timeout-minutes: 10
+    steps:
+      - name: Install dependencies
+        shell: sh
+        run: apk add --no-cache bash git nodejs
+
+      - uses: actions/checkout@v4
+
+      - name: Publish to GitHub
+        env:
+          RELEASE_TOKEN_FOR_GITHUB: ${{ secrets.RELEASE_TOKEN_FOR_GITHUB }}
+          RELEASE_REPO_FOR_GITHUB: ${{ secrets.RELEASE_REPO_FOR_GITHUB }}
+        run: .forgejo/scripts/publish-to-github.sh

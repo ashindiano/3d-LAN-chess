@@ -1,0 +1,18 @@
+name: lan-chess
+
+services:
+  chess:
+    build: .
+    image: lan-chess:latest
+    container_name: lan-chess
+    restart: unless-stopped
+    # Host networking: the server locks seats to each player's IP and lists its
+    # own LAN addresses for invite links, so it needs to see the real network.
+    network_mode: host
+    environment:
+      PORT: "8765"
+      # Your own domain, if you have one: used for the QR code in the log and for invite links
+      # PUBLIC_URL: "https://chess.example.com"
+    volumes:
+      # Saved games: rooms.json is visible in File Station here
+      - /volume1/docker/chess/data:/data

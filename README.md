@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b><a href="https://USERNAME.github.io/chess/">🔍 Analyse a game now</a></b>
+  <b><a href="https://ashindiano.github.io/3d-lan-chess/">🔍 Analyse a game now</a></b>
   &nbsp;·&nbsp;
   <b><a href="#-run-your-own-server">♟️ Run your own server</a></b>
   &nbsp;·&nbsp;
@@ -21,6 +21,10 @@ Just want to know where your last game went wrong? The [analyse page][demo] does
 ## 🌌 A board made of light
 
 The whole window is the scene, and the board floats in it. Every piece is drawn from thousands of points of light, live in your browser.
+
+<p align="center">
+  <img src="docs/demo-3d.webp" width="100%" alt="The end of Morphy's Opera Game playing on the 3D board, from the knight sacrifice to checkmate, while the board slowly turns">
+</p>
 
 - **Turn it.** Drag the scene to look from any side, and scroll to zoom. On a phone, use two fingers: pinch to zoom in on a spot, slide to move the board, twist to turn it. **Reset view** puts it back.
 - **Hear it.** Every square has its own two-note sound. Pick up a piece, and each square it can move to shows the shape of that sound.
@@ -108,8 +112,8 @@ Add `?analyse=` and a URL-encoded game link or PGN to the page's address to open
 You need [Node.js](https://nodejs.org) 22 or newer.
 
 ```sh
-git clone https://github.com/USERNAME/chess.git
-cd chess
+git clone https://github.com/ashindiano/3d-lan-chess.git
+cd 3d-lan-chess
 npm ci --omit=dev
 npm start
 ```
@@ -154,51 +158,6 @@ There are no accounts, and each player's seat is tied to their IP address. Over 
 
 If you use a reverse proxy, run it on the same machine and have it send `X-Real-IP` or `X-Forwarded-For`.
 
-## 🌍 Host your own analyse page
-
-The analyse page is a static site, so GitHub Pages can host it for free:
-
-1. Fork this repository.
-2. In your fork, open **Settings → Pages** and set **Source** to **Deploy from a branch**.
-3. Choose the `main` branch and the `/docs` folder, then save.
-
-It will be at `https://<your-username>.github.io/<repository>/`.
-
-The page in `docs/` is generated from `public/`. If you change the code, rebuild it and commit the result:
-
-```sh
-npm run build:pages
-cp -R dist/. docs/
-```
-
-For any other static host, upload the `dist/` folder.
-
-## 🛠️ Development
-
-There's no build step for the server. Reload the page after changing anything in `public/`; restart the server after changing `server.js`.
-
-| Path | What's in it |
-|---|---|
-| `server.js` | Web server, rooms, clocks and rules |
-| `public/index.html` | The board, main screen and styles |
-| `public/view3d.js`, `public/signal-gl.js` | The 3D view, and the WebGL renderer behind it |
-| `public/analyse.js` | Importing games from chess.com links and PGNs |
-| `public/demo.js` | The famous games and their notes |
-| `public/review.js` | Engine review and explanations |
-| `public/cpu.js` | Computer opponent |
-| `public/openings.js`, `public/puzzles.js` | Opening trainer and daily puzzles |
-| `build-pages.js` | Builds the analyse-only site into `dist/` |
-
-The tests run against a live server. Each part (`core`, `cpu`, `local`, `analyse`) needs a freshly started one:
-
-```sh
-npm ci
-# Terminal 1
-DB=/tmp/chess-test.json CHESSCOM_API=http://localhost:8899 npm start
-# Terminal 2
-PART=core node test.js
-```
-
 ## 🙏 Credits
 
 - [Stockfish.js](https://github.com/nmrugg/stockfish.js), based on [Stockfish](https://github.com/official-stockfish/Stockfish): the chess engine, under [GPLv3](public/engine/COPYING.txt)
@@ -212,4 +171,4 @@ This project isn't affiliated with chess.com or Lichess.
 
 [GPLv3](LICENSE). You're free to use, change and share this project; if you share a changed version, share its source under the same licence. Third-party parts listed under Credits keep their own licences.
 
-[demo]: https://USERNAME.github.io/chess/
+[demo]: https://ashindiano.github.io/3d-lan-chess/

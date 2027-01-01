@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="docs/banner.svg" width="100%" alt="3D LAN Chess: Challenge a friend. Outsmart the machine.">
+  <img src="docs/banner.webp" width="100%" alt="3D LAN Chess: Challenge a friend. Outsmart the machine.">
 </p>
 
 <p align="center">
-  <b><a href="https://ashindiano.github.io/3d-lan-chess/">🔍 Analyse a game now</a></b>
+  <b><a href="https://ashindiano.github.io/3d-LAN-chess/">🔍 Live demo: analyse a game</a></b>
   &nbsp;·&nbsp;
   <b><a href="#-run-your-own-server">♟️ Run your own server</a></b>
   &nbsp;·&nbsp;
@@ -12,18 +12,27 @@
 
 Start it on any computer at home, and everyone on your network can play in their browser. **No accounts. No app to install.**
 
-Just want to know where your last game went wrong? The [analyse page][demo] does that with no set-up at all.
-
-<p align="center">
-  <img src="docs/screenshots/hero-3d.jpg" width="100%" alt="A live game on the 3D board: glowing blue and orange pieces made of points of light, seen from an angle">
-</p>
+<table>
+  <tr>
+    <td align="center">
+      <h2>✨ Try it now, in your browser</h2>
+      <a href="https://ashindiano.github.io/3d-LAN-chess/"><img src="docs/demo-3d.webp" width="100%" alt="The end of Morphy's Opera Game playing on the 3D board, from the knight sacrifice to checkmate, while the board slowly turns"></a>
+      <br><br>
+      <a href="https://ashindiano.github.io/3d-LAN-chess/"><img src="docs/demo-button.svg" width="330" alt="Open the live demo"></a>
+      <br><br>
+      <b>Nothing to install, no account.</b> This is the analyse page, running live.<br>
+      Pick a famous game under <b>Demo</b> and watch it play itself, or paste your own to see where it went wrong.<br>
+      <sub>It opens in 3D. Drag to turn the board, and put your sound on.</sub>
+    </td>
+  </tr>
+</table>
 
 ## 🌌 A board made of light
 
 The whole window is the scene, and the board floats in it. Every piece is drawn from thousands of points of light, live in your browser.
 
 <p align="center">
-  <img src="docs/demo-3d.webp" width="100%" alt="The end of Morphy's Opera Game playing on the 3D board, from the knight sacrifice to checkmate, while the board slowly turns">
+  <img src="docs/screenshots/hero-3d.jpg" width="100%" alt="A live game on the 3D board: glowing blue and orange pieces made of points of light, seen from an angle">
 </p>
 
 - **Turn it.** Drag the scene to look from any side, and scroll to zoom. On a phone, use two fingers: pinch to zoom in on a spot, slide to move the board, twist to turn it. **Reset view** puts it back.
@@ -127,8 +136,8 @@ Add `?analyse=` and a URL-encoded game link or PGN to the page's address to open
 You need [Node.js](https://nodejs.org) 22 or newer.
 
 ```sh
-git clone https://github.com/ashindiano/3d-lan-chess.git
-cd 3d-lan-chess
+git clone https://github.com/ashindiano/3d-LAN-chess.git
+cd 3d-LAN-chess
 npm ci --omit=dev
 npm start
 ```
@@ -186,4 +195,4 @@ This project isn't affiliated with chess.com or Lichess.
 
 [GPLv3](LICENSE). You're free to use, change and share this project; if you share a changed version, share its source under the same licence. Third-party parts listed under Credits keep their own licences.
 
-[demo]: https://ashindiano.github.io/3d-lan-chess/
+[demo]: https://ashindiano.github.io/3d-LAN-chess/

@@ -242,7 +242,9 @@ body.ana .clock,body.ana .code,body.ana #rematchBtn,body.ana .dotOn,body.ana .ta
 #anSteps svg{display:block;width:100%;height:104px;margin-bottom:6px}#anWay{display:block;margin:8px auto 0;padding:4px 8px;background:none;color:var(--green);font-size:13px;font-weight:600}#anText.mt{height:52px;min-height:52px}
 #demo{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}#demo .tog{border:0;padding:4px 0}#demo .tog span{font-weight:700}#demo .tog small{font-weight:400;font-size:12px}
 #demoOn{appearance:none;box-sizing:border-box;width:36px;height:20px;margin:0;padding:0!important;border:0!important;border-radius:10px!important;background:var(--btn-h);position:relative;cursor:pointer;transition:background .15s}#demoOn::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}#demoOn:checked{background:var(--green)}#demoOn:checked::after{left:18px}#demoOn:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-#demos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}#demos[hidden]{display:none}@media(max-width:760px){#demos{grid-template-columns:1fr 1fr}}#demos button{text-align:left;padding:9px 12px;min-width:0}#demos b,#demos span{display:block;font-size:13px;line-height:1.35}#demos span{color:var(--mute);font-weight:500;font-size:12px}
+#demo .ico{display:none}.only #demo{border:1px solid var(--green);border-radius:8px;padding:12px 16px 16px;background:var(--on);box-shadow:0 0 26px color-mix(in srgb,var(--green) 28%,transparent)} /* on the analyse page the demo is the quickest way in, so it stands out */
+.only #demo .tog{justify-content:flex-start;gap:12px}.only #demo .tog input{margin-left:auto}.only #demo .tog span{font-size:17px;color:#fff}.only #demo .tog small{color:var(--txt)}.only #demo .ico{display:block;width:34px;height:34px;padding:9px;border-radius:50%;background:var(--green);color:#03130b;fill:currentColor}.only #demos button:hover{box-shadow:inset 0 0 0 1px var(--green)}.only.m3d #demo{border-radius:3px}
+#demos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.only:not(.m3d) #demos{grid-template-columns:1fr 1fr}#demos[hidden]{display:none!important}@media(max-width:760px){#demos{grid-template-columns:1fr 1fr}}#demos button{text-align:left;padding:9px 12px;min-width:0}#demos b,#demos span{display:block;font-size:13px;line-height:1.35}#demos span{color:var(--mute);font-weight:500;font-size:12px}
 #navPlay svg{width:16px;height:16px;fill:currentColor;vertical-align:-2px}.rvcard.demo{gap:3px;line-height:1.45;color:#e7e6e5;min-height:64px;box-sizing:border-box}.rvw #review>.rvcard.demo{order:-1}
 #anSide .cols{display:flex;gap:8px}#anSide .cols button{flex:1;min-width:0;overflow-wrap:anywhere}
 .rvtog{background:none;padding:2px 0;text-align:left;font-size:11px;color:var(--mute);font-weight:700;letter-spacing:1px;text-transform:uppercase;border-radius:0}.rvtog:hover{color:#fff}
@@ -459,7 +461,7 @@ body{padding-top:calc(10px + var(--bar))}#viewSw{position:absolute;z-index:5;top
     <div class="rhead">Live on your network</div>
     <div id="rooms"></div>
     </section></div>
-    <div id="demo"><label class="tog"><span>Demo<small>Watch a famous game play itself</small></span><input type="checkbox" role="switch" id="demoOn" aria-controls="demos" onchange="demoShow(this.checked)"></label><div id="demos" hidden></div></div>
+    <div id="demo"><label class="tog"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><span>Demo<small>Watch a famous game play itself</small></span><input type="checkbox" role="switch" id="demoOn" autocomplete="off" aria-controls="demos" onchange="demoShow(this.checked)"></label><div id="demos" hidden></div></div>
   </div>
 </div>
 <div id="game">
@@ -1052,5 +1054,5 @@ if(inviteCode){['vsLbl','vs','where','vsHint','lvLbl','levels'].forEach(i=>$(i).
   $('mainBtn').insertAdjacentHTML('afterend','<button class="btn-s" onclick="history.replaceState(null,\'\',\'/\');location.reload()">Create my own game instead</button>')}
 {const n=localStorage.getItem('lanChessName');if(ONLY)showStep(true);else if(n){$('hiName').textContent=n;showStep(true)}else showStep(false)} // name first, then everything else
 for(const n of ['gesturestart','gesturechange'])document.addEventListener(n,e=>{if(matchMedia('(pointer:coarse)').matches)e.preventDefault()},{passive:false}); // iPhones ignore the page's no-zoom setting
-if(ONLY){if(anSent)anShared();else if(!mode3d&&innerWidth>760)anOpen()}else{refreshRooms();start().catch(()=>{}).then(anShared)}
+if(ONLY){$('demoOn').checked=true;demoList();$('demos').hidden=false;if(anSent)anShared();else if(!mode3d&&innerWidth>760)anOpen()}else{refreshRooms();start().catch(()=>{}).then(anShared)}
 </script></body></html>

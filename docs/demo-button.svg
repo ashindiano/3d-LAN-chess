@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 76" width="440" height="76" role="img" aria-labelledby="t">
+<title id="t">Open the live demo</title>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}.g{animation:g 2.4s ease-in-out infinite}@keyframes g{50%{opacity:.25}}@media (prefers-reduced-motion:reduce){.g{animation:none}}</style>
+<rect class="g" x="2" y="2" width="436" height="72" rx="16" fill="none" stroke="#4fd694" stroke-width="3"/>
+<rect x="8" y="8" width="424" height="60" rx="11" fill="#4fd694"/>
+<path d="M78 25v26l22-13z" fill="#03130b"/>
+<text x="116" y="47" font-size="26" font-weight="700" fill="#03130b">Open the live demo</text>
+</svg>

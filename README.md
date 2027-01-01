@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.svg" width="100%" alt="LAN Chess: Challenge a friend. Outsmart the machine.">
+  <img src="docs/banner.svg" width="100%" alt="3D LAN Chess: Challenge a friend. Outsmart the machine.">
 </p>
 
 <p align="center">
@@ -138,7 +138,7 @@ Open <http://localhost:8765>. The terminal also shows an address and a QR code f
 **Then invite someone:** enter your name, pick a time control and a side, and create the game. Send the link or let them scan the QR code. Anyone else who opens the link can watch.
 
 > [!WARNING]
-> LAN Chess is built for a home or office network, not the open internet. See [why](#putting-it-on-the-internet) before you expose it.
+> 3D LAN Chess is built for a home or office network, not the open internet. See [why](#putting-it-on-the-internet) before you expose it.
 
 <details>
 <summary><b>Use Docker instead (Linux or a Synology NAS)</b></summary>

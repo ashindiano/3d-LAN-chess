@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" role="img" aria-labelledby="t d">
-<title id="t">LAN Chess</title><desc id="d">Challenge a friend. Outsmart the machine. Beside the name, a board plays the end of Morphy's Opera Game: queen to b8, knight takes, rook to d8, checkmate.</desc>
+<title id="t">3D LAN Chess</title><desc id="d">Challenge a friend. Outsmart the machine. Beside the name, a board plays the end of Morphy's Opera Game: queen to b8, knight takes, rook to d8, checkmate.</desc>
 <style>
 text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
 .q,.n,.r,.all,.mate,.h1,.h2,.h3{animation:10s infinite both}
@@ -34,7 +34,7 @@ text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,san
 <rect width="1280" height="400" rx="20" fill="#262522"/>
 <rect x="64" y="96" width="112" height="118" rx="20" fill="#4a7a3a"/><rect x="64" y="96" width="112" height="110" rx="20" fill="#81b64c"/>
 <use href="#logo" x="76" y="106" width="88" height="88"/>
-<text x="204" y="178" font-size="84" font-weight="800" fill="#fff" letter-spacing="-2">LAN Chess</text>
+<text x="204" y="178" font-size="84" font-weight="800" fill="#fff" letter-spacing="-2">3D LAN Chess</text>
 <text x="64" y="272" font-size="32" fill="#c9c7c3">Challenge a friend. Outsmart the machine.</text>
 <text x="64" y="316" font-size="25" fill="#9b9893">Your own chess server, with Stockfish game reviews.</text>
 <g clip-path="url(#c)"><rect x="868" y="24" width="352" height="352" fill="#ebecd0"/><path d="M912 24h44v44h-44zM1000 24h44v44h-44zM1088 24h44v44h-44zM1176 24h44v44h-44zM868 68h44v44h-44zM956 68h44v44h-44zM1044 68h44v44h-44zM1132 68h44v44h-44zM912 112h44v44h-44zM1000 112h44v44h-44zM1088 112h44v44h-44zM1176 112h44v44h-44zM868 156h44v44h-44zM956 156h44v44h-44zM1044 156h44v44h-44zM1132 156h44v44h-44zM912 200h44v44h-44zM1000 200h44v44h-44zM1088 200h44v44h-44zM1176 200h44v44h-44zM868 244h44v44h-44zM956 244h44v44h-44zM1044 244h44v44h-44zM1132 244h44v44h-44zM912 288h44v44h-44zM1000 288h44v44h-44zM1088 288h44v44h-44zM1176 288h44v44h-44zM868 332h44v44h-44zM956 332h44v44h-44zM1044 332h44v44h-44zM1132 332h44v44h-44z" fill="#739552"/>

@@ -14,7 +14,7 @@
       <br><br>
       <a href="https://ashindiano.github.io/3d-LAN-chess/"><img src="docs/demo-button.svg" width="330" alt="Open the live demo"></a>
       <br><br>
-      Watch a famous game play itself, or paste your own to see where it went wrong.<br>
+      Play the computer, watch a famous game play itself, or paste your own to see where it went wrong.<br>
       <sub>🔊 Sound on. Drag to turn the board.</sub>
     </td>
   </tr>

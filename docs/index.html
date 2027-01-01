@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chess Analysis"><meta name="theme-color" content="#302e2b">
 <link rel="icon" type="image/png" href="apple-touch-icon.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<title>Chess Analysis</title><script>window.ANALYSE_ONLY=true</script><script src="chess.js?v=b54900e8"></script><script src="review.js?v=791c73fb"></script><script src="puzzles.js?v=70137b22"></script><script src="openings-data.js?v=f2913fdd"></script><script src="openings.js?v=6ca1bcdd"></script><script src="cpu.js?v=a5cffdb4"></script><script src="analyse.js?v=58c74e9f"></script><script src="demo.js?v=2d975857"></script><script src="signal-gl.js?v=6e361117"></script><script src="view3d.js?v=3aefccef"></script>
+<title>Chess Analysis</title><script>window.ANALYSE_ONLY=true</script><script src="chess.js?v=b54900e8"></script><script src="review.js?v=791c73fb"></script><script src="puzzles.js?v=70137b22"></script><script src="openings-data.js?v=f2913fdd"></script><script src="openings.js?v=6ca1bcdd"></script><script src="cpu.js?v=a5cffdb4"></script><script src="solo.js?v=645ad2a4"></script><script src="analyse.js?v=58c74e9f"></script><script src="demo.js?v=2d975857"></script><script src="signal-gl.js?v=6e361117"></script><script src="view3d.js?v=3aefccef"></script>
 <link rel="icon" href="pieces/wN.svg">
 <style>
 :root{--light:#ebecd0;--dark:#739552;--bg:#302e2b;--panel:#262522;--panel2:#1f1e1b;--line:#3c3a37;--txt:#c3c2c1;--mute:#8b8987;--green:#81b64c;--green-d:#45753c;--green-h:#a3d160;
@@ -188,7 +188,7 @@ input.bad{border-color:#fa6b6b;animation:shake .35s}
 .sw{display:grid;grid-template:1fr 1fr/1fr 1fr;width:100%;aspect-ratio:1;border-radius:6px;overflow:hidden;border:2px solid transparent}
 .th.on .sw{border-color:var(--green)}.th.on{color:#fff}
 /* 3D view (view3d.js): the drawn board, with the real squares invisible on top of it */
-.sigcv{position:fixed;inset:0;width:100vw;height:100dvh;z-index:-1}.dual #wrap1 .sigcv{width:50vw}.dual #wrap2 .sigcv{left:50vw;width:50vw}
+.sigcv{display:none;position:fixed;inset:0;width:100vw;height:100dvh;z-index:-1}.sig3d .sigcv{display:block}.dual #wrap1 .sigcv{width:50vw}.dual #wrap2 .sigcv{left:50vw;width:50vw}
 .sig3d #board,.sig3d #board2{overflow:visible;box-shadow:none!important;animation:none!important}.sig3d .sq{background:none!important;box-shadow:none!important}.sig3d .sq:after{display:none}
 .sig3d .piece{opacity:0;pointer-events:auto}.sig3d .dot,.sig3d .ring,.sig3d #lmArrow,.sig3d #lmArrow2{display:none}
 .sig3d .co{color:#8fa3ab!important;font-weight:500;font-size:calc(var(--sq)*.24);pointer-events:none}.sig3d .co.rk{left:-26%;top:38%}.sig3d .co.fl{right:42%;bottom:-32%}
@@ -368,7 +368,7 @@ html:not(.canfs) .fsb{display:none!important}.canfs .fsb{display:grid;place-item
 .tabletop.menu.m2 .side{bottom:auto;top:6px;rotate:180deg}.tabletop.menu.m2 #ask .modal,.tabletop.menu.m2 #qr .modal{rotate:180deg}
 .tabletop .shead{display:flex;order:0}.tabletop #menuX{display:block;padding:7px 12px;font-size:13px;letter-spacing:0;background:var(--btn)}
 /* the analyse-only site (build-pages.js): the main screen is just the logo and the Analyse button */
-.only #step1,.only .hello,.only .lplay,.only .lside>:not(.an){display:none!important}
+.only #step1,.only .hello,.only #lobby:not(.play) .lplay,.only .lside>:not(.an),.only #lobby.play :is(.lside,#demo),.only :is(#vsLbl,#vs,#where,#vsHint,#pairRndRow),.only .tabs [data-t=chat],.only .shead .qrb,.only .pname em{display:none!important}:root:not(.only) :is(#cpuBtn,#soloBack){display:none}.only #lvLbl{margin-top:0}@media(max-width:430px){.only .pzbtns.an{flex-direction:column}}
 @media(max-width:400px){.only .logo h1{font-size:19px}} /* clear of the buttons in the corner */
 .only #step2{display:block!important}.only #lobby.wide{width:min(460px,100%)}.only .lcols{display:block;margin-top:0}
 /* the 2D / 3D switch, and what 3D changes besides the boards */
@@ -451,13 +451,14 @@ body{padding-top:calc(10px + var(--bar))}#viewSw{position:absolute;z-index:5;top
       <div class="lbl" id="colLbl">Choose your side</div>
       <div class="cols" id="cols"></div>
       <button class="btn-g" id="mainBtn" onclick="inviteCode?joinRoom(inviteCode):createRoom()">Create game</button>
+      <button class="btn-s" id="soloBack" onclick="soloMenu(false)">Back</button>
       <div id="err" class="errtxt" role="alert"></div>
     </div>
     </section><section class="lside">
     <div class="rhead" style="margin-top:0">Sharpen your game</div>
     <div class="pzbtns"><button class="btn-s" id="opBtn" onclick="opEnter()"></button></div>
     <div class="pzbtns"><button class="btn-s" id="pzDayBtn" onclick="pzEnterDaily()"></button></div>
-    <div class="pzbtns an"><button class="btn-s" id="anBtn" onclick="anOpen()"></button></div>
+    <div class="pzbtns an"><button class="btn-s" id="anBtn" onclick="anOpen()"></button><button class="btn-s" id="cpuBtn" onclick="soloMenu(true)"></button></div>
     <div class="rhead">Live on your network</div>
     <div id="rooms"></div><p class="an" style="color:var(--mute);font-size:12px">Engine: <a style="color:inherit" href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a>, <a style="color:inherit" href="engine/COPYING.txt">GPLv3</a></p>
     </section></div>
@@ -588,7 +589,7 @@ const nameOf=c=>(S.players||{})[c==='w'?'white':'black']||(c==='w'?'White':'Blac
 const L={k:'K',q:'Q',r:'R',b:'B',n:'N',p:'P'},VAL={p:1,n:3,b:3,r:5,q:9,k:0};
 const $=id=>document.getElementById(id);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+const post=(u,b)=>ONLY?soloPost(u,b):fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
 const img=(c,t)=>'pieces/'+c+L[t]+'.svg';
 function toast(t,onTap,ms){const e=$('toast');e.textContent=t;e.className='show'+(onTap?' chat':'');e.onclick=onTap||null;clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',ms||(onTap?4000:1800))}
 function copy(t,msg){ // clipboard API needs https/localhost; fall back to execCommand on plain-http LAN
@@ -597,7 +598,7 @@ function copy(t,msg){ // clipboard API needs https/localhost; fall back to execC
 function inviteUrl(){const h=location.hostname,local=h==='localhost'||h==='127.0.0.1'||h==='::1';
   return(pubUrl||location.protocol+'//'+(local&&lanIps[0]?lanIps[0]+':'+location.port:location.host))+'/'+(S?S.code:'')} // short, so its QR code stays simple
 if(!ONLY)fetch('/api/info').then(r=>r.json()).then(i=>{lanIps=i.ips||[];pubUrl=i.publicUrl||'';if(S&&S.fen)render()}).catch(()=>{});
-function needName(){const n=$('name'),v=n.value.trim();
+function needName(){const n=$('name'),v=n.value.trim();if(ONLY)return'You';
   if(!v){editName();n.classList.remove('bad');void n.offsetWidth;n.classList.add('bad');$('err1').textContent='Add your name so your opponent knows who beat them';return null}
   localStorage.setItem('lanChessName',v);return v}
 function showStep(two){$('step1').style.display=two?'none':'';$('step2').style.display=two?'':'none';$('lobby').classList.toggle('wide',!!two);if(!two)setTimeout(()=>$('name').focus(),50)}
@@ -616,7 +617,7 @@ function save(code){localStorage.setItem('lanChess',JSON.stringify({code,token:m
 function load(){try{return JSON.parse(localStorage.getItem('lanChess'))}catch{return null}}
 
 /* ---------- QR code of the invite link ---------- */
-const qrUrl=()=>'/api/qr?u='+encodeURIComponent(inviteUrl());
+const qrUrl=()=>ONLY?'':'/api/qr?u='+encodeURIComponent(inviteUrl());
 function openQr(){if(!S||S.solo)return;const join=!S.local&&!S.cpu&&!(S.players&&S.players.white&&S.players.black);
   $('qrTitle').textContent=join?'Scan to join':'Scan to watch';$('qrText').textContent='Game '+S.code+(pubUrl?'':' · same Wi-Fi or network');$('qrBig').src=qrUrl();$('qr').style.display='flex'}
 function closeQr(){$('qr').style.display='none'}
@@ -695,9 +696,9 @@ function enter(){
   $('lobby').style.display='none';$('game').style.display='flex';
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur(); // so ←/→ review keys work right away
   flipped=me.color==='b';lastKey=null;viewPly=null;premove=null;prevOver=null;lowWarned=false;overDismissed=null;lastChat=null;prevPlayers=null;unread=0;W={};V={w:null,b:null};askRes={};pend=0;closeSettings(1);closeSettings(2);updateBadge();tab('moves');
-  if(location.search||location.pathname!=='/')history.replaceState(null,'','/');
+  if(!ONLY&&(location.search||location.pathname!=='/'))history.replaceState(null,'','/');
   if(es)es.close();
-  es=new EventSource('/events?code='+S.code+'&token='+me.token);
+  es=new(ONLY?SoloEvents:EventSource)('/events?code='+S.code+'&token='+me.token);
   es.onmessage=e=>{const d=srv=JSON.parse(e.data);d._recv=Date.now();
     if(d.local&&pend&&!d.over&&S.moves&&d.moves.length<S.moves.length)return; // an older position: a newer move is already on its way
     S=d;
@@ -762,7 +763,7 @@ function render(){
   if(two)for(const [id,b] of [['pastTag','board'],['pastTag2','board2']]){const v=V[sideOf($(b))];$(id).style.display=v===null?'none':'block';if(v!==null)$(id).innerHTML='Move '+v+' of '+key+' · <b>Back to live ›</b>'}
   else if(!live)$('pastTag').innerHTML='Viewing move '+viewPly+' of '+key+' · <b>'+(S.ana?'Go to the end':'Back to live')+' ›</b>';
   $('navFirst').disabled=$('navPrev').disabled=cur()===0;$('navNext').disabled=$('navLast').disabled=live;
-  $('qrTxt').textContent=S.code;if(!S.solo&&!S.ana&&$('qrImg').getAttribute('src')!==qrUrl())$('qrImg').src=qrUrl();$('gameLbl').textContent=S.title?S.title:(S.tc?'⏱ ':'♟ ')+tcLabel(S.tc&&S.tc.key);
+  $('qrTxt').textContent=S.code;if(!ONLY&&!S.solo&&!S.ana&&$('qrImg').getAttribute('src')!==qrUrl())$('qrImg').src=qrUrl();$('gameLbl').textContent=S.title?S.title:(S.tc?'⏱ ':'♟ ')+tcLabel(S.tc&&S.tc.key);
   const wn=(S.online||{}).watchers||0;$('watchers').textContent=wn?'👁 '+wn:'';$('leaveLbl').textContent=spec?'Exit':'Leave';
   $('status').textContent=!both&&!S.over&&!S.solo?'Your board is set':S.status||'';if(S.solo||PZ)$('status').textContent=OP?opStatus()[0]:PZ&&!pzFin?'Puzzle: find the '+('best')+' move':'Puzzles';
   $('turnTag').innerHTML=OP?opStatus()[1]:PZ&&!pzFin?'<span class="you">'+(PZ.p.color==='w'?'White':'Black')+' to move</span>':S.solo?esc(S.sub||''):!both?'Waiting for your opponent. Send them the link and you\'re on.<button onclick="copy(inviteUrl(),\'Invite link copied. Now send it over!\')">Copy invite link</button>':S.over?'Game over':spec?'You\'re watching live':S.local?'<span class="you">'+esc(nameOf(S.turn))+', it\'s your move</span>':S.turn===my?'<span class="you">Your move</span>':S.cpu?'Computer is thinking…':'Opponent is thinking…';
@@ -853,14 +854,14 @@ function notify(P){ // joins, leaves and chat messages
 function renderRoom(){
   if(S.ana)return; // an imported game has no seats and no invite link
   const P=S.players||{},on=S.online||{},my=me.spec?null:S.local?S.you:me.color,host=!!my&&S.host===my;
-  $('roomInfo').innerHTML='<div class="rbox"><h4>'+(S.cpu||S.local?'BRING AN AUDIENCE':'INVITE YOUR OPPONENT')+'</h4><div class="rline"><button class="qrb hasqr" onclick="openQr()" aria-label="Show a bigger code to scan"><img alt="" src="'+esc(qrUrl())+'" onerror="this.parentNode.remove()"></button><code>'+esc(inviteUrl())+'</code><button class="btn-g" style="width:auto;font-size:12px;padding:6px 10px;box-shadow:0 3px 0 var(--green-d)" onclick="copy(inviteUrl(),\'Invite link copied\')">Copy link</button></div>'+
-    '</div>'+
-    '<div class="rbox"><h4>PLAYERS</h4>'+[['w','white','White'],['b','black','Black']].map(([c,k,l])=>'<div class="prow">'+l+': '+(P[k]?esc(P[k])+(c===my&&!S.local&&!S.demo?' (you)':''):'—')+
+  $('roomInfo').innerHTML=(ONLY?'':'<div class="rbox"><h4>'+(S.cpu||S.local?'BRING AN AUDIENCE':'INVITE YOUR OPPONENT')+'</h4><div class="rline"><button class="qrb hasqr" onclick="openQr()" aria-label="Show a bigger code to scan"><img alt="" src="'+esc(qrUrl())+'" onerror="this.parentNode.remove()"></button><code>'+esc(inviteUrl())+'</code><button class="btn-g" style="width:auto;font-size:12px;padding:6px 10px;box-shadow:0 3px 0 var(--green-d)" onclick="copy(inviteUrl(),\'Invite link copied\')">Copy link</button></div>'+
+    '</div>')+
+    '<div class="rbox"><h4>PLAYERS</h4>'+[['w','white','White'],['b','black','Black']].map(([c,k,l])=>'<div class="prow">'+l+': '+(P[k]?esc(P[k])+(c===my&&!S.local&&!S.demo&&!ONLY?' (you)':''):'—')+
       '<span>'+(P[k]?(on[c]?'● online':'○ offline'):'open seat')+'</span></div>').join('')+'</div>'+
     (S.local?'':'<div class="rbox" style="color:var(--mute)">Your seat is saved to this device. Close the page, come back, and pick up right where you left off.</div>')+
-    '<div class="rbox"><h4>GAME</h4><div class="prow">Time control<span>'+tcLabel(S.tc&&S.tc.key)+'</span></div><div class="prow">Spectators<span>'+(on.watchers||0)+' watching</span></div>'+
+    '<div class="rbox"><h4>GAME</h4><div class="prow">Time control<span>'+tcLabel(S.tc&&S.tc.key)+'</span></div>'+(ONLY?'':'<div class="prow">Spectators<span>'+(on.watchers||0)+' watching</span></div>')+
       '<button class="btn-s" style="width:100%;margin-top:8px" onclick="copy(S.pgn||\'\',\'PGN copied\')">&#9112; Copy PGN</button></div>'+
-    (S.local&&!me.spec?'':'<div class="rbtns"><button class="btn-s" onclick="leaveRoom()">'+(me.spec?'Stop watching':'Leave game')+'</button>'+(host?'<button class="btn-s danger" onclick="closeRoom()">Close game</button>':'')+'</div>');
+    (S.local&&!me.spec?'':'<div class="rbtns"><button class="btn-s" onclick="leaveRoom()">'+(me.spec?'Stop watching':'Leave game')+'</button>'+(host&&!ONLY?'<button class="btn-s danger" onclick="closeRoom()">Close game</button>':'')+'</div>');
 }
 function renderBoard(g,lmArg,live){
   const two=dual();
@@ -1054,5 +1055,5 @@ if(inviteCode){['vsLbl','vs','where','vsHint','lvLbl','levels'].forEach(i=>$(i).
   $('mainBtn').insertAdjacentHTML('afterend','<button class="btn-s" onclick="history.replaceState(null,\'\',\'/\');location.reload()">Create my own game instead</button>')}
 {const n=localStorage.getItem('lanChessName');if(ONLY)showStep(true);else if(n){$('hiName').textContent=n;showStep(true)}else showStep(false)} // name first, then everything else
 for(const n of ['gesturestart','gesturechange'])document.addEventListener(n,e=>{if(matchMedia('(pointer:coarse)').matches)e.preventDefault()},{passive:false}); // iPhones ignore the page's no-zoom setting
-if(ONLY){$('demoOn').checked=true;demoList();$('demos').hidden=false;if(anSent)anShared();else if(!mode3d&&innerWidth>760)anOpen()}else{refreshRooms();start().catch(()=>{}).then(anShared)}
+if(ONLY){$('demoOn').checked=true;demoList();$('demos').hidden=false;soloLobby();if(anSent)anShared();else tryResume().catch(()=>{})}else{refreshRooms();start().catch(()=>{}).then(anShared)}
 </script></body></html>

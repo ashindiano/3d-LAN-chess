@@ -1,4 +1,4 @@
-/* Builds dist/: the "Analyse a game" part on its own, as a static site (GitHub Pages). Run: npm run build:pages
+/* Builds dist/: "Analyse a game", the demo and playing the computer, as a static site (GitHub Pages). Run: npm run build:pages
  * It is the same page with ANALYSE_ONLY set, so there is no second copy to look after. */
 const fs = require('fs'), path = require('path');
 const SRC = path.join(__dirname, 'public'), OUT = path.join(__dirname, 'dist');

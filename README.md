@@ -27,7 +27,7 @@ The whole window is the scene, and the board floats in it. Every piece is drawn 
 </p>
 
 - **Turn it.** Drag the scene to look from any side, and scroll to zoom. On a phone, use two fingers: pinch to zoom in on a spot, slide to move the board, twist to turn it. **Reset view** puts it back.
-- **Hear it.** Every square has its own two-note sound. Pick up a piece, and each square it can move to shows the shape of that sound.
+- **Hear it.** Light and sound move together, and every square has its own two notes. [See how it works](#-light-with-sound).
 - **Or keep it flat.** The switch at the top changes everything between 3D and 2D, and your browser remembers your choice.
 
 <table>
@@ -38,6 +38,21 @@ The whole window is the scene, and the board floats in it. Every piece is drawn 
 </table>
 
 <sub>3D needs a browser with WebGL 2, which current browsers have. Without it, the game opens in 2D. One board shared on a phone or tablet is always flat, so both players can read it.</sub>
+
+### 💡 Light with sound
+
+On the 3D board, every move is both seen and heard. The board alone is 43,264 points of light, 676 to a square, and each square has its own pair of notes.
+
+| When you… | The light | The sound |
+|---|---|---|
+| **Pick up a piece** | The points in each square it can move to rise into that square's own figure | |
+| **Move** | A ripple spreads across the board, and the piece shivers like a struck string | The square's two notes, one in each ear |
+| **Capture** | The taken piece bursts into sparks, with a stronger ripple | A burst of noise over the notes |
+| **Give check** | The king's square pulses red, and the king trembles | A pulsing high note over the notes |
+
+**The figures are the notes.** A square's file (a to h) sets the note in your left ear and its rank (1 to 8) the one in your right, in steps of 120 Hz: **e4** is 600 Hz and 480 Hz. Let one note push a point of light sideways and the other push it up and down, and it draws a [Lissajous figure](https://en.wikipedia.org/wiki/Lissajous_curve). That is the shape you see on the square. On a wide screen, a small scope beside the board draws it again from the sound as it plays.
+
+**All of it is made live in your browser.** WebGL 2 shaders move the light and Web Audio plays the sound, with no graphics library, 3D models or sound files. Headphones make the two notes clearest, and you can turn sound off in **Settings**.
 
 ## ✨ What's inside
 
